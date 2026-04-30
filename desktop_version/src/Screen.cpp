@@ -48,12 +48,25 @@ void Screen::init(const struct ScreenSettings* settings)
     // Uncomment this next line when you need to debug -flibit
     // SDL_SetHintWithPriority(SDL_HINT_RENDER_DRIVER, "software", SDL_HINT_OVERRIDE);
 
+#ifdef __SWITCH__
+    const SDL_DisplayMode* mode = SDL_GetCurrentDisplayMode(
+        SDL_GetPrimaryDisplay()
+    );
+
+    m_window = SDL_CreateWindow(
+        "VVVVVV",
+        mode->w,
+        mode->h,
+        SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIDDEN | SDL_WINDOW_HIGH_PIXEL_DENSITY
+    );
+#else
     m_window = SDL_CreateWindow(
         "VVVVVV",
         SCREEN_WIDTH_PIXELS * 2,
         SCREEN_HEIGHT_PIXELS * 2,
         SDL_WINDOW_HIDDEN | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY
     );
+#endif
 
     if (m_window == NULL)
     {
@@ -61,11 +74,13 @@ void Screen::init(const struct ScreenSettings* settings)
         VVV_exit(1);
     }
 
+#ifndef __SWITCH__
     SDL_SetWindowPosition(
         m_window,
         SDL_WINDOWPOS_CENTERED_DISPLAY(windowDisplay),
         SDL_WINDOWPOS_CENTERED_DISPLAY(windowDisplay)
     );
+#endif
 
     m_renderer = SDL_CreateRenderer(m_window, NULL);
 
@@ -391,7 +406,7 @@ bool Screen::isForcedFullscreen(void)
      * If you're working on a tenfoot-only build, add a def that always
      * returns true!
      */
-#if defined(SDL_PLATFORM_ANDROID) || TARGET_OS_IPHONE
+#if defined(SDL_PLATFORM_ANDROID) || TARGET_OS_IPHONE || defined(__SWITCH__)
     return true;
 #else
     return SDL_GetHintBoolean("SteamTenfoot", false);

@@ -341,7 +341,12 @@ else()
     string(REGEX REPLACE "-std=[a-z0-9+]+" "" CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
     string(REPLACE "-fexceptions" "" CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
     string(REPLACE "-frtti" "" CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
-    set_source_files_properties(${VVV_CXX_SRC} PROPERTIES COMPILE_FLAGS "-std=c++98 -fno-exceptions -fno-rtti")
+
+    if (NINTENDO_SWITCH)
+        set_source_files_properties(${VVV_CXX_SRC} PROPERTIES COMPILE_FLAGS "-std=c++11 -fno-exceptions -fno-rtti")
+    else()
+        set_source_files_properties(${VVV_CXX_SRC} PROPERTIES COMPILE_FLAGS "-std=c++98 -fno-exceptions -fno-rtti")
+    endif()
 
     # Dependencies (as needed)
     set_source_files_properties(${FAUDIO_SRC} PROPERTIES COMPILE_FLAGS -std=c99)
@@ -360,22 +365,57 @@ target_include_directories(sheenbidi-static PRIVATE
 )
 
 if(BUNDLE_DEPENDENCIES)
-    list(APPEND STATIC_LIBRARIES lodepng-static physfs-static tinyxml2-static c-hashmap-static faudio-static sheenbidi-static)
+    list(APPEND STATIC_LIBRARIES lodepng-static tinyxml2-static c-hashmap-static faudio-static sheenbidi-static)
+    if (NOT NINTENDO_SWITCH)
+        list(APPEND STATIC_LIBRARIES physfs-static)
+    endif()
 else()
     list(APPEND STATIC_LIBRARIES c-hashmap-static sheenbidi-static)
+endif()
+
+IF (NINTENDO_SWITCH)
+    add_definitions(-D__SWITCH__)
+
+    set(SDL_SHARED OFF CACHE BOOL "" FORCE)
+    set(SDL_STATIC ON CACHE BOOL "" FORCE)
+    set(SDL_TESTS OFF CACHE BOOL "" FORCE)
+    set(SDL_EXAMPLES OFF CACHE BOOL "" FORCE)
+
+    set(CMAKE_DISABLE_PRECOMPILE_HEADERS ON CACHE BOOL "Disable PCH globally" FORCE)
+
+    if (NINTENDO_SWITCH2)
+        include_directories($ENV{DEVKITPRO}/portlibs/switch2/include)
+
+        add_subdirectory(../third_party/SDL3-Switch2 ${CMAKE_BINARY_DIR}/SDL3 EXCLUDE_FROM_ALL)
+    else()
+        include_directories($ENV{DEVKITPRO}/portlibs/switch/include)
+
+        add_subdirectory(../third_party/SDL3-Switch ${CMAKE_BINARY_DIR}/SDL3 EXCLUDE_FROM_ALL)
+    endif()
+
+    target_compile_definitions(SDL3-static PRIVATE
+        SDL_VIDEO_DRIVER_SWITCH=1
+    )
+
+    target_link_libraries(VVVVVV PUBLIC SDL3::SDL3)
+
+    target_link_libraries(VVVVVV PUBLIC physfs png jpeg webp z EGL glapi drm_nouveau nx pthread)
 endif()
 
 if(BUNDLE_DEPENDENCIES)
     add_library(lodepng-static STATIC ${PNG_SRC})
     target_compile_definitions(lodepng-static PRIVATE ${PNG_DEF})
     add_library(tinyxml2-static STATIC ${XML2_SRC})
-    add_library(physfs-static STATIC ${PFS_SRC})
-    target_compile_definitions(physfs-static PRIVATE
-        -DPHYSFS_SUPPORTS_DEFAULT=0 -DPHYSFS_SUPPORTS_ZIP=1
-    )
 
-   if(MSVC AND WINXP)
-        target_compile_definitions(physfs-static PRIVATE -D_WIN32_WINNT=0x0501)
+    if (NOT NINTENDO_SWITCH)
+        add_library(physfs-static STATIC ${PFS_SRC})
+        target_compile_definitions(physfs-static PRIVATE
+            -DPHYSFS_SUPPORTS_DEFAULT=0 -DPHYSFS_SUPPORTS_ZIP=1
+        )
+
+       if(MSVC AND WINXP)
+            target_compile_definitions(physfs-static PRIVATE -D_WIN32_WINNT=0x0501)
+        endif()
     endif()
 
     add_library(faudio-static STATIC ${FAUDIO_SRC})
@@ -389,6 +429,10 @@ if(BUNDLE_DEPENDENCIES)
             $<$<CONFIG:Release>:FAUDIO_DISABLE_DEBUGCONFIGURATION>
             -DFAUDIO_SDL3_PLATFORM
     )
+
+    if (NINTENDO_SWITCH)
+        target_link_libraries(faudio-static PUBLIC SDL3::SDL3)
+    endif()
 
     target_link_libraries(VVVVVV PUBLIC ${STATIC_LIBRARIES})
 else()
@@ -448,9 +492,45 @@ foreach(static_library IN LISTS STATIC_LIBRARIES)
     target_compile_options(${static_library} PRIVATE ${GLOBAL_COMPILE_FLAGS})
 endforeach(static_library)
 
+if (NINTENDO_SWITCH)
+    set (APP_TITLE "VVVVVV")
+    set (APP_AUTHOR "Terry Cavanagh")
+    set (APP_VERSION "2.5")
 
-# SDL3 Dependency (Detection pulled from FAudio)
-if(DEFINED SDL3_INCLUDE_DIRS AND DEFINED SDL3_LIBRARIES)
+    if (NINTENDO_SWITCH2)
+        set (source "VVVVVV-Ounce")
+    else()
+        set (source "VVVVVV-NX")
+    endif()
+
+    set(NACP_TOOL "${DEVKITPRO}/tools/bin/nacptool" CACHE PATH "nacptool")
+    set(ELF2NRO_TOOL "${DEVKITPRO}/tools/bin/elf2nro" CACHE PATH "elf2nro")
+
+    set(NACP_FILE "${CMAKE_BINARY_DIR}/${source}.nacp")
+    set(NRO_FILE "${CMAKE_BINARY_DIR}/${source}.nro")
+
+    add_custom_command(
+        OUTPUT "${NACP_FILE}"
+        COMMAND "${NACP_TOOL}"
+            --create "${APP_TITLE}" "${APP_AUTHOR}" "${APP_VERSION}"
+            "${NACP_FILE}"
+        DEPENDS VVVVVV
+        COMMENT "Generating NACP info for ${source}"
+    )
+
+    add_custom_command(
+        OUTPUT "${NRO_FILE}"
+        COMMAND "${ELF2NRO_TOOL}"
+            "$<TARGET_FILE:VVVVVV>"
+            "${NRO_FILE}"
+            --icon="${CMAKE_SOURCE_DIR}/icon.jpg"
+            --nacp="${NACP_FILE}"
+        DEPENDS "${NACP_FILE}" VVVVVV
+        COMMENT "Generating NRO ${source}.nro"
+    )
+
+    add_custom_target(NRO ALL DEPENDS "${NRO_FILE}")
+elseif(DEFINED SDL3_INCLUDE_DIRS AND DEFINED SDL3_LIBRARIES)
     message(STATUS "Using pre-defined SDL3 variables SDL3_INCLUDE_DIRS and SDL3_LIBRARIES")
     target_include_directories(VVVVVV SYSTEM PRIVATE "$<BUILD_INTERFACE:${SDL3_INCLUDE_DIRS}>")
     target_link_libraries(VVVVVV PUBLIC ${SDL3_LIBRARIES})

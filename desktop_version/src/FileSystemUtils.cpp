@@ -1,5 +1,11 @@
 #include "FileSystemUtils.h"
 
+#ifdef __SWITCH__
+#include <switch.h>
+#include <unistd.h>
+#include <limits.h>
+#endif
+
 #include <physfs.h>
 #include <physfssdl3.h>
 #include <SDL3/SDL.h>
@@ -36,7 +42,7 @@ static int mkdir(char* path, int mode)
 #include <sys/stat.h>
 #include <emscripten.h>
 #define MAX_PATH PATH_MAX
-#elif defined(SDL_PLATFORM_LINUX) || defined(SDL_PLATFORM_APPLE) || defined(SDL_PLATFORM_FREEBSD) || defined(SDL_PLATFORM_OPENBSD) || defined(SDL_PLATFORM_HAIKU) || defined(__DragonFly__) || defined(SDL_PLATFORM_UNIX)
+#elif defined(SDL_PLATFORM_LINUX) || defined(SDL_PLATFORM_APPLE) || defined(SDL_PLATFORM_FREEBSD) || defined(SDL_PLATFORM_OPENBSD) || defined(SDL_PLATFORM_HAIKU) || defined(__DragonFly__) || defined(SDL_PLATFORM_UNIX) || defined(__SWITCH__)
 #include <limits.h>
 #include <sys/stat.h>
 #define MAX_PATH PATH_MAX
@@ -284,7 +290,27 @@ int FILESYSTEM_init(char *argvZero, char* baseDir, char *assetsPath, char* langD
         mkdir(temp, 0777);
     }
 
+#ifdef __SWITCH__
+    // SDL_GetBasePath is romfs on switch, so we'll just grab it from the current working dir
+    char cwd[PATH_MAX];
+    if (getcwd(cwd, sizeof(cwd)) != NULL)
+    {
+        size_t len = strlen(cwd);
+        if (len > 0 && cwd[len - 1] != '/')
+        {
+            cwd[len++] = '/';
+            cwd[len] = '\0';
+        }
+
+        basePath = SDL_strdup(cwd);
+    }
+    else
+    {
+        basePath = SDL_strdup("./");
+    }
+#else
     basePath = SDL_GetBasePath();
+#endif
 
     if (basePath == NULL)
     {

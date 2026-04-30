@@ -5,6 +5,9 @@
 #elif defined(SDL_PLATFORM_WINDOWS) || defined(SDL_PLATFORM_ANDROID)
 #include <SDL3/SDL_main.h>
 #endif
+#ifdef __SWITCH__
+#include <switch.h>
+#endif
 
 #include "ButtonGlyphs.h"
 #include "CustomLevels.h"
@@ -384,6 +387,10 @@ static void keep_console_open(const bool open_console)
 
 int main(int argc, char *argv[])
 {
+#ifdef __SWITCH__
+    socketInitializeDefault();
+    nxlinkStdio();
+#endif
     char* baseDir = NULL;
     char* assetsPath = NULL;
     char* langDir = NULL;
@@ -904,6 +911,10 @@ static void cleanup(void)
     loc::resettext(true);
     SDL_Quit();
     FILESYSTEM_deinit();
+
+#ifdef __SWITCH__
+    socketExit();
+#endif
 }
 
 SDL_NORETURN void VVV_exit(const int exit_code)

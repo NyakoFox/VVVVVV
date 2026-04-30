@@ -16,3 +16,11 @@
 [submodule "third_party/SheenBidi"]
 	path = third_party/SheenBidi
 	url = https://github.com/Tehreer/SheenBidi
+[submodule "third_party/SDL3-Switch"]
+	path = third_party/SDL3-Switch
+	url = https://github.com/SnepOMatic/SDL3-Switch.git
+	branch = develop/switch-sdl-3.4.0
+[submodule "third_party/SDL3-Switch2"]
+	path = third_party/SDL3-Switch2
+	url = https://github.com/ouncebrew/SDL.git
+	branch = ounce-sdl-3.4
