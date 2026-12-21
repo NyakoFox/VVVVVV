@@ -188,6 +188,23 @@ static inline void draw_skip_message()
     );
 }
 
+static void draw_current_stretch_mode(int y, int r, int g, int b)
+{
+    switch (gameScreen.scalingMode)
+    {
+    case SCALING_INTEGER:
+        font::print_wrap(PR_CEN, -1, y, loc::gettext("Current mode: INTEGER"), r, g, b);
+        break;
+    case SCALING_STRETCH:
+        font::print_wrap(PR_CEN, -1, y, loc::gettext("Current mode: STRETCH"), r, g, b);
+        break;
+    case SCALING_LETTERBOX:
+    default:
+        font::print_wrap(PR_CEN, -1, y, loc::gettext("Current mode: LETTERBOX"), r, g, b);
+        break;
+    }
+}
+
 static void menurender(void)
 {
 
@@ -428,6 +445,16 @@ static void menurender(void)
         break;
     case Menu::graphicoptions:
     {
+        if (key.using_touch)
+        {
+            font::print(PR_2X | PR_CEN, -1, 30, loc::gettext("Graphics Options"), tr, tg, tb);
+            font::print_wrap(PR_CEN, -1, 65, loc::gettext("Adjust screen settings."), tr, tg, tb);
+
+            draw_current_stretch_mode(124, tr / 2, tg / 2, tb / 2);
+
+            return;
+        }
+
         int offset = 0;
         if (game.currentmenuoption == offset + 0 && !gameScreen.isForcedFullscreen())
         {
@@ -454,19 +481,7 @@ static void menurender(void)
             font::print(PR_2X | PR_CEN,  -1, 30, loc::gettext("Scaling Mode"), tr, tg, tb);
             int next_y = font::print_wrap(PR_CEN, -1, 65, loc::gettext("Choose letterbox/stretch/integer mode."), tr, tg, tb);
 
-            switch (gameScreen.scalingMode)
-            {
-            case SCALING_INTEGER:
-                font::print_wrap(PR_CEN, -1, next_y, loc::gettext("Current mode: INTEGER"), tr, tg, tb);
-                break;
-            case SCALING_STRETCH:
-                font::print_wrap(PR_CEN, -1, next_y, loc::gettext("Current mode: STRETCH"), tr, tg, tb);
-                break;
-            case SCALING_LETTERBOX:
-            default:
-                font::print_wrap(PR_CEN, -1, next_y, loc::gettext("Current mode: LETTERBOX"), tr, tg, tb);
-                break;
-            }
+            draw_current_stretch_mode(next_y, tr, tg, tb);
         }
         if (game.currentmenuoption == offset + 2 && !gameScreen.isForcedFullscreen())
         {

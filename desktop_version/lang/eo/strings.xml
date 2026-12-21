@@ -92,8 +92,10 @@
     <string english="Change to nearest/linear filter." translation="Ŝanĝi al bildereca/nebula filtrilo." explanation="" max="38*3"/>
     <string english="Current mode: LINEAR" translation="Nuna reĝimo: NEBULA" explanation="" max="38*2"/>
     <string english="Current mode: NEAREST" translation="Nuna reĝimo: BILDERECA" explanation="nearest neighbor filter" max="38*2"/>
+    <string english="filtered screen" translation="" explanation="menu option, a checkbox for touch input, which toggles the nearest/linear filter"/>
     <string english="toggle analogue" translation="baskuligi analogecon" explanation="menu option, analogue mode simulates distortion from bad signal"/>
     <string english="Analogue Mode" translation="Analoga reĝimo" explanation="title, analogue mode simulates distortion from bad signal" max="20"/>
+    <string english="analogue mode" translation="" explanation="menu option, a checkbox for touch input, which toggles analogue mode"/>
     <string english="There is nothing wrong with your television set. Do not attempt to adjust the picture." translation="Via televidilo funkcias sen problemo. Ne klopodu ĝustigi la bildigon." explanation="" max="38*5"/>
     <string english="toggle fps" translation="bildrapido" explanation="menu option, kind of a misnomer, toggle between 30 FPS and more than 30 FPS"/>
     <string english="limit to 30 fps" translation="" explanation="menu option, a checkbox for touch input, toggle between 30 FPS and more than 30 FPS"/>
@@ -106,6 +108,7 @@
     <string english="Turn VSync on or off." translation="Baskuligi vertikalan sinkronigon." explanation="" max="38*2"/>
     <string english="Current mode: VSYNC OFF" translation="Nuna reĝimo: V-sink. malŝalta" explanation="" max="38*2"/>
     <string english="Current mode: VSYNC ON" translation="Nuna reĝimo: V-sink. ŝalta" explanation="" max="38*2"/>
+    <string english="vsync" translation="" explanation="menu option, a checkbox for touch input, which toggles vsync"/>
     <string english="music volume" translation="muzik-laŭteco" explanation="audio menu option"/>
     <string english="Music Volume" translation="Laŭteco de muziko" explanation="title" max="20"/>
     <string english="Change the volume of the music." translation="Ŝanĝi la laŭtecon de la muziko." explanation="" max="38*3"/>

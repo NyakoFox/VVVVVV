@@ -92,8 +92,10 @@
     <string english="Change to nearest/linear filter." translation="Wechsle zum nächsten/linearen Filter." explanation="" max="38*3"/>
     <string english="Current mode: LINEAR" translation="Aktueller Modus: LINEAR" explanation="" max="38*2"/>
     <string english="Current mode: NEAREST" translation="Aktueller Modus: NÄCHSTER" explanation="nearest neighbor filter" max="38*2"/>
+    <string english="filtered screen" translation="" explanation="menu option, a checkbox for touch input, which toggles the nearest/linear filter"/>
     <string english="toggle analogue" translation="analogmodus umschalten" explanation="menu option, analogue mode simulates distortion from bad signal"/>
     <string english="Analogue Mode" translation="Analogmodus" explanation="title, analogue mode simulates distortion from bad signal" max="20"/>
+    <string english="analogue mode" translation="" explanation="menu option, a checkbox for touch input, which toggles analogue mode"/>
     <string english="There is nothing wrong with your television set. Do not attempt to adjust the picture." translation="Es ist alles in Ordnung mit deinem Fernsehgerät. Versuche nicht, das Bild zu justieren." explanation="" max="38*5"/>
     <string english="toggle fps" translation="fps umschalten" explanation="menu option, kind of a misnomer, toggle between 30 FPS and more than 30 FPS"/>
     <string english="limit to 30 fps" translation="" explanation="menu option, a checkbox for touch input, toggle between 30 FPS and more than 30 FPS"/>
@@ -106,6 +108,7 @@
     <string english="Turn VSync on or off." translation="Schalte Vsync ein oder aus." explanation="" max="38*2"/>
     <string english="Current mode: VSYNC OFF" translation="Aktueller Modus: VSYNC AUS" explanation="" max="38*2"/>
     <string english="Current mode: VSYNC ON" translation="Aktueller Modus: VSYNC AN" explanation="" max="38*2"/>
+    <string english="vsync" translation="" explanation="menu option, a checkbox for touch input, which toggles vsync"/>
     <string english="music volume" translation="musiklautstärke" explanation="audio menu option"/>
     <string english="Music Volume" translation="Musiklautstärke" explanation="title" max="20"/>
     <string english="Change the volume of the music." translation="Ändere die Lautstärke der Musik." explanation="" max="38*3"/>

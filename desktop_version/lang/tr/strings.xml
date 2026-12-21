@@ -92,8 +92,10 @@
     <string english="Change to nearest/linear filter." translation="En yakın/lineer filtre seçimi." explanation="" max="38*3"/>
     <string english="Current mode: LINEAR" translation="Şu anki mod: LİNEER" explanation="" max="38*2"/>
     <string english="Current mode: NEAREST" translation="Şu anki mod: EN YAKIN" explanation="nearest neighbor filter" max="38*2"/>
+    <string english="filtered screen" translation="" explanation="menu option, a checkbox for touch input, which toggles the nearest/linear filter"/>
     <string english="toggle analogue" translation="analog modu aç/kapat" explanation="menu option, analogue mode simulates distortion from bad signal"/>
     <string english="Analogue Mode" translation="Analog Mod" explanation="title, analogue mode simulates distortion from bad signal" max="20"/>
+    <string english="analogue mode" translation="" explanation="menu option, a checkbox for touch input, which toggles analogue mode"/>
     <string english="There is nothing wrong with your television set. Do not attempt to adjust the picture." translation="Ekranında bir sorun yok.|Görüntüyü düzeltmeye çalışma." explanation="" max="38*5"/>
     <string english="toggle fps" translation="fps değerini değiştir" explanation="menu option, kind of a misnomer, toggle between 30 FPS and more than 30 FPS"/>
     <string english="limit to 30 fps" translation="" explanation="menu option, a checkbox for touch input, toggle between 30 FPS and more than 30 FPS"/>
@@ -106,6 +108,7 @@
     <string english="Turn VSync on or off." translation="Vsync&apos;i aç ya da kapat." explanation="" max="38*2"/>
     <string english="Current mode: VSYNC OFF" translation="Şu anki mod: VSYNC KAPALI" explanation="" max="38*2"/>
     <string english="Current mode: VSYNC ON" translation="Şu anki mod: VSYNC AÇIK" explanation="" max="38*2"/>
+    <string english="vsync" translation="" explanation="menu option, a checkbox for touch input, which toggles vsync"/>
     <string english="music volume" translation="müzik ses seviyesi" explanation="audio menu option"/>
     <string english="Music Volume" translation="Müzik Ses Seviyesi" explanation="title" max="20"/>
     <string english="Change the volume of the music." translation="Müzik ses seviyesini değiştir." explanation="" max="38*3"/>

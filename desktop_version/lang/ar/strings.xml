@@ -95,8 +95,10 @@
     <string english="Change to nearest/linear filter." translation="تغيير طريقة معالجة جودة الصورة." explanation="" max="38*3" max_local="38*3"/>
     <string english="Current mode: LINEAR" translation="الوضع الحالي: خطي" explanation="" max="38*2" max_local="38*2"/>
     <string english="Current mode: NEAREST" translation="الوضع الحالي: أقرب جار" explanation="nearest neighbor filter" max="38*2" max_local="38*2"/>
+    <string english="filtered screen" translation="" explanation="menu option, a checkbox for touch input, which toggles the nearest/linear filter"/>
     <string english="toggle analogue" translation="تفعيل صورة البث التناظري" explanation="menu option, analogue mode simulates distortion from bad signal"/>
     <string english="Analogue Mode" translation="صورة البث التناظري" explanation="title, analogue mode simulates distortion from bad signal" max="20" max_local="20"/>
+    <string english="analogue mode" translation="" explanation="menu option, a checkbox for touch input, which toggles analogue mode"/>
     <string english="There is nothing wrong with your television set. Do not attempt to adjust the picture." translation="تلفازك بخير. لا تحاول تصحيح صورته." explanation="" max="38*5" max_local="38*5"/>
     <string english="toggle fps" translation="تفعيل حد الإطارات" explanation="menu option, kind of a misnomer, toggle between 30 FPS and more than 30 FPS"/>
     <string english="limit to 30 fps" translation="" explanation="menu option, a checkbox for touch input, toggle between 30 FPS and more than 30 FPS"/>
@@ -110,6 +112,7 @@
     <string english="Turn VSync on or off." translation="تفعيل التزامن العمودي Vsync من عدمه." explanation="" max="38*2" max_local="38*2"/>
     <string english="Current mode: VSYNC OFF" translation="الوضع الحالي: VSYNC OFF (لا)" explanation="" max="38*2" max_local="38*2"/>
     <string english="Current mode: VSYNC ON" translation="الوضع الحالي: VSYNC ON (نعم)" explanation="" max="38*2" max_local="38*2"/>
+    <string english="vsync" translation="" explanation="menu option, a checkbox for touch input, which toggles vsync"/>
     <string english="music volume" translation="مستوى الموسيقى" explanation="audio menu option"/>
     <string english="Music Volume" translation="مستوى الموسيقى" explanation="title" max="20" max_local="20"/>
     <string english="Change the volume of the music." translation="تغيير مستوى صوت الموسيقى." explanation="" max="38*3" max_local="38*3"/>

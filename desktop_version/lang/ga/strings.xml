@@ -92,8 +92,10 @@
     <string english="Change to nearest/linear filter." translation="Athraigh go dtí an scagaire NN/líneach." explanation="" max="38*3"/>
     <string english="Current mode: LINEAR" translation="Modh reatha: LÍNEACH" explanation="" max="38*2"/>
     <string english="Current mode: NEAREST" translation="Modh reatha: NN" explanation="nearest neighbor filter" max="38*2"/>
+    <string english="filtered screen" translation="" explanation="menu option, a checkbox for touch input, which toggles the nearest/linear filter"/>
     <string english="toggle analogue" translation="cuir an modh analóige i ~b~hfeidhm" explanation="menu option, analogue mode simulates distortion from bad signal"/>
     <string english="Analogue Mode" translation="An Modh Analóige" explanation="title, analogue mode simulates distortion from bad signal" max="20"/>
+    <string english="analogue mode" translation="" explanation="menu option, a checkbox for touch input, which toggles analogue mode"/>
     <string english="There is nothing wrong with your television set. Do not attempt to adjust the picture." translation="Níl dada cearr le do theilifíseán. Ná déan iarracht é a athrú." explanation="" max="38*5"/>
     <string english="toggle fps" translation="cuir fps thar 30 i ~b~hfeidhm" explanation="menu option, kind of a misnomer, toggle between 30 FPS and more than 30 FPS"/>
     <string english="limit to 30 fps" translation="" explanation="menu option, a checkbox for touch input, toggle between 30 FPS and more than 30 FPS"/>
@@ -106,6 +108,7 @@
     <string english="Turn VSync on or off." translation="Cuir VSync i bhfeidhm/as feidhm." explanation="" max="38*2"/>
     <string english="Current mode: VSYNC OFF" translation="Modh reatha: VSYNC AS FEIDHM" explanation="" max="38*2"/>
     <string english="Current mode: VSYNC ON" translation="Modh reatha: VSYNC I bhFEIDHM" explanation="" max="38*2"/>
+    <string english="vsync" translation="" explanation="menu option, a checkbox for touch input, which toggles vsync"/>
     <string english="music volume" translation="airde an cheoil" explanation="audio menu option"/>
     <string english="Music Volume" translation="Airde an Cheoil" explanation="title" max="20"/>
     <string english="Change the volume of the music." translation="Athraigh airde an cheoil." explanation="" max="38*3"/>

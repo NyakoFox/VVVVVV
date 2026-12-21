@@ -97,8 +97,10 @@
     <string english="Change to nearest/linear filter." translation="バイリニアまたはニアレストネイバーに変更する。" explanation="" max="38*3" max_local="38*2"/>
     <string english="Current mode: LINEAR" translation="現在の設定: バイリニア" explanation="" max="38*2" max_local="38*1"/>
     <string english="Current mode: NEAREST" translation="現在の設定: ニアレストネイバー" explanation="nearest neighbor filter" max="38*2" max_local="38*1"/>
+    <string english="filtered screen" translation="" explanation="menu option, a checkbox for touch input, which toggles the nearest/linear filter"/>
     <string english="toggle analogue" translation="アナログ風" explanation="menu option, analogue mode simulates distortion from bad signal"/>
     <string english="Analogue Mode" translation="アナログ風モード" explanation="title, analogue mode simulates distortion from bad signal" max="20" max_local="20"/>
+    <string english="analogue mode" translation="" explanation="menu option, a checkbox for touch input, which toggles analogue mode"/>
     <string english="There is nothing wrong with your television set. Do not attempt to adjust the picture." translation="** お使いのテレビ画面は正常です **" explanation="" max="38*5" max_local="38*4"/>
     <string english="toggle fps" translation="FPS制限" explanation="menu option, kind of a misnomer, toggle between 30 FPS and more than 30 FPS"/>
     <string english="limit to 30 fps" translation="" explanation="menu option, a checkbox for touch input, toggle between 30 FPS and more than 30 FPS"/>
@@ -111,6 +113,7 @@
     <string english="Turn VSync on or off." translation="垂直同期(V-Sync)の有無を切り替える。" explanation="" max="38*2" max_local="38*1"/>
     <string english="Current mode: VSYNC OFF" translation="現在の設定: OFF" explanation="" max="38*2" max_local="38*1"/>
     <string english="Current mode: VSYNC ON" translation="現在の設定: ON" explanation="" max="38*2" max_local="38*1"/>
+    <string english="vsync" translation="" explanation="menu option, a checkbox for touch input, which toggles vsync"/>
     <string english="music volume" translation="BGM 音量" explanation="audio menu option"/>
     <string english="Music Volume" translation="BGMの音量" explanation="title" max="20" max_local="20"/>
     <string english="Change the volume of the music." translation="音楽の音量を変更する。" explanation="" max="38*3" max_local="38*2"/>

@@ -92,8 +92,10 @@
     <string english="Change to nearest/linear filter." translation="Newid i&apos;r hidlydd agosaf/llinol." explanation="" max="38*3"/>
     <string english="Current mode: LINEAR" translation="Modd presennol: LLINOL" explanation="" max="38*2"/>
     <string english="Current mode: NEAREST" translation="Modd presennol: AGOSAF" explanation="nearest neighbor filter" max="38*2"/>
+    <string english="filtered screen" translation="" explanation="menu option, a checkbox for touch input, which toggles the nearest/linear filter"/>
     <string english="toggle analogue" translation="toglo analog" explanation="menu option, analogue mode simulates distortion from bad signal"/>
     <string english="Analogue Mode" translation="Modd Analog" explanation="title, analogue mode simulates distortion from bad signal" max="20"/>
+    <string english="analogue mode" translation="" explanation="menu option, a checkbox for touch input, which toggles analogue mode"/>
     <string english="There is nothing wrong with your television set. Do not attempt to adjust the picture." translation="Does dim byd o&apos;i le ar eich set deledu. Peidiwch â cheisio addasu&apos;r llun." explanation="" max="38*5"/>
     <string english="toggle fps" translation="toglo fps" explanation="menu option, kind of a misnomer, toggle between 30 FPS and more than 30 FPS"/>
     <string english="limit to 30 fps" translation="" explanation="menu option, a checkbox for touch input, toggle between 30 FPS and more than 30 FPS"/>
@@ -106,6 +108,7 @@
     <string english="Turn VSync on or off." translation="Trowch VSync ymlaen neu i ffwrdd." explanation="" max="38*2"/>
     <string english="Current mode: VSYNC OFF" translation="Modd presennol: VSYNC BANT" explanation="" max="38*2"/>
     <string english="Current mode: VSYNC ON" translation="Modd cyfredol: VSYNC YMLAEN" explanation="" max="38*2"/>
+    <string english="vsync" translation="" explanation="menu option, a checkbox for touch input, which toggles vsync"/>
     <string english="music volume" translation="cryfder y gerddoriaeth" explanation="audio menu option"/>
     <string english="Music Volume" translation="Lefel y Gerddoriaeth" explanation="title" max="20"/>
     <string english="Change the volume of the music." translation="Newid  lefel y gerddoriaeth." explanation="" max="38*3"/>

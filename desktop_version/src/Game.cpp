@@ -6987,22 +6987,40 @@ void Game::createmenu( enum Menu::MenuName t, bool samemenu/*= false*/ )
         break;
     }
     case Menu::graphicoptions:
+    {
+        int index = 0;
+
         if (!gameScreen.isForcedFullscreen())
         {
             option(loc::gettext("toggle fullscreen"));
+            index++;
         }
+
         option(loc::gettext("scaling mode"));
+        touch::create_menu_button(80, 88, 160, 26, loc::gettext("scaling mode"), index++);
+
         if (!gameScreen.isForcedFullscreen())
         {
             option(loc::gettext("resize to nearest"), gameScreen.isWindowed);
+            index++;
         }
+
         option(loc::gettext("toggle filter"));
         option(loc::gettext("toggle analogue"));
         option(loc::gettext("toggle vsync"));
         option(loc::gettext("return"));
         menuyoff = -10;
         maxspacing = 15;
+        auto_buttons = false;
+
+
+        touch::create_menu_toggle(80, 136, 160, loc::gettext("filtered screen"), index++, gameScreen.isFiltered);
+        touch::create_menu_toggle(80, 152, 160, loc::gettext("analogue mode"), index++, gameScreen.badSignalEffect);
+        touch::create_menu_toggle(80, 168, 160, loc::gettext("vsync"), index++, gameScreen.vsync);
+
+        touch::create_menu_button(80, 200, 160, 26, loc::gettext("return"), index++);
         break;
+    }
     case Menu::ed_settings:
         option(loc::gettext("change description"));
         option(loc::gettext("edit scripts"));
