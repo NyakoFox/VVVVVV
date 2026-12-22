@@ -7013,7 +7013,6 @@ void Game::createmenu( enum Menu::MenuName t, bool samemenu/*= false*/ )
         maxspacing = 15;
         auto_buttons = false;
 
-
         touch::create_menu_toggle(80, 136, 160, loc::gettext("filtered screen"), index++, gameScreen.isFiltered);
         touch::create_menu_toggle(80, 152, 160, loc::gettext("analogue mode"), index++, gameScreen.badSignalEffect);
         touch::create_menu_toggle(80, 168, 160, loc::gettext("vsync"), index++, gameScreen.vsync);
@@ -7112,6 +7111,14 @@ void Game::createmenu( enum Menu::MenuName t, bool samemenu/*= false*/ )
         option(loc::gettext("return"));
         menuyoff = 0;
         maxspacing = 15;
+        auto_buttons = false;
+
+        touch::create_menu_button(80, 100, 160, 26, loc::gettext("glitchrunner mode"), 0);
+        touch::create_menu_toggle(80, 136, 160, loc::gettext("input delay"), 1, inputdelay);
+        touch::create_menu_toggle(80, 152, 160, loc::gettext("in-game timer"), 3, showingametimer);
+        touch::create_menu_toggle(80, 168, 160, loc::gettext("english sprites"), 4, loc::english_sprites);
+
+        touch::create_menu_button(80, 200, 160, 26, loc::gettext("return"), 5);
         break;
     case Menu::setglitchrunner:
     {

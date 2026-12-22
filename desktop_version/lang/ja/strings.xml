@@ -238,6 +238,7 @@ Escキーを押すと表示を終了する。" explanation="" max="38*6" max_loc
     <string english="Unfocus audio pause is OFF" translation="現在の設定: OFF" explanation="Making another window active will leave the music keep playing." max="38*2" max_local="38*1"/>
     <string english="Unfocus audio pause is ON" translation="現在の設定: ON" explanation="Making another window active will pause the music." max="38*2" max_local="38*1"/>
     <string english="toggle in-game timer" translation="タイマーを常に表示" explanation="menu option"/>
+    <string english="in-game timer" translation="" explanation="touch input menu checkbox, toggles the in-game timer"/>
     <string english="In-Game Timer" translation="ゲーム内タイマー" explanation="title" max="20" max_local="20"/>
     <string english="Toggle the in-game timer outside of time trials." translation="タイムトライアル以外でも、ゲーム画面上にタイマーを表示する。" explanation="" max="38*3" max_local="38*2"/>
     <string english="In-Game Timer is ON" translation="現在の設定: ON" explanation="" max="38*2" max_local="38*1"/>

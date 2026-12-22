@@ -224,6 +224,7 @@
     <string english="Unfocus audio pause is OFF" translation="توقف صدا خاموش است" explanation="Making another window active will leave the music keep playing." max="38*2" max_local="38*2"/>
     <string english="Unfocus audio pause is ON" translation="توقف صدا روشن است" explanation="Making another window active will pause the music." max="38*2" max_local="38*2"/>
     <string english="toggle in-game timer" translation="تنظیم تایمر درون بازی" explanation="menu option"/>
+    <string english="in-game timer" translation="" explanation="touch input menu checkbox, toggles the in-game timer"/>
     <string english="In-Game Timer" translation="تایمر درون بازی" explanation="title" max="20" max_local="20"/>
     <string english="Toggle the in-game timer outside of time trials." translation="تنظیم تایمر بازی خارج از چالش‌های زمانی." explanation="" max="38*3" max_local="38*3"/>
     <string english="In-Game Timer is ON" translation="تایمر درون بازی روشن است" explanation="" max="38*2" max_local="38*2"/>

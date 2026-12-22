@@ -224,6 +224,7 @@
     <string english="Unfocus audio pause is OFF" translation="Automatisch audio pauzeren staat UIT" explanation="Making another window active will leave the music keep playing." max="38*2"/>
     <string english="Unfocus audio pause is ON" translation="Automatisch audio pauzeren staat AAN" explanation="Making another window active will pause the music." max="38*2"/>
     <string english="toggle in-game timer" translation="timer in spel" explanation="menu option"/>
+    <string english="in-game timer" translation="" explanation="touch input menu checkbox, toggles the in-game timer"/>
     <string english="In-Game Timer" translation="Timer in spel" explanation="title" max="20"/>
     <string english="Toggle the in-game timer outside of time trials." translation="Toon een timer in het spel, ook buiten races tegen de klok." explanation="" max="38*3"/>
     <string english="In-Game Timer is ON" translation="Timer in spel staat AAN" explanation="" max="38*2"/>

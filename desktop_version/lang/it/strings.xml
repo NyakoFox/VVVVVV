@@ -224,6 +224,7 @@
     <string english="Unfocus audio pause is OFF" translation="Pausa audio inattività: NO" explanation="Making another window active will leave the music keep playing." max="38*2"/>
     <string english="Unfocus audio pause is ON" translation="Pausa audio inattività: SÌ" explanation="Making another window active will pause the music." max="38*2"/>
     <string english="toggle in-game timer" translation="timer nel gioco" explanation="menu option"/>
+    <string english="in-game timer" translation="" explanation="touch input menu checkbox, toggles the in-game timer"/>
     <string english="In-Game Timer" translation="Timer nel gioco" explanation="title" max="20"/>
     <string english="Toggle the in-game timer outside of time trials." translation="Attiva o disattiva il timer nel gioco al di fuori delle prove a tempo." explanation="" max="38*3"/>
     <string english="In-Game Timer is ON" translation="Timer nel gioco: SÌ" explanation="" max="38*2"/>

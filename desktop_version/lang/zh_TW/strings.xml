@@ -230,6 +230,7 @@
     <string english="Unfocus audio pause is OFF" translation="非當前窗口聲音暫停 關閉" explanation="Making another window active will leave the music keep playing." max="38*2" max_local="25*1"/>
     <string english="Unfocus audio pause is ON" translation="非當前窗口聲音暫停 開啟" explanation="Making another window active will pause the music." max="38*2" max_local="25*1"/>
     <string english="toggle in-game timer" translation="切換遊戲內計時器" explanation="menu option"/>
+    <string english="in-game timer" translation="" explanation="touch input menu checkbox, toggles the in-game timer"/>
     <string english="In-Game Timer" translation="遊戲內計時器" explanation="title" max="20" max_local="13"/>
     <string english="Toggle the in-game timer outside of time trials." translation="在時間挑戰模式外切換計時器的開關。" explanation="" max="38*3" max_local="25*2"/>
     <string english="In-Game Timer is ON" translation="遊戲內計時器 開啟" explanation="" max="38*2" max_local="25*1"/>

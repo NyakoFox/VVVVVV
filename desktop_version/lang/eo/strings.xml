@@ -224,6 +224,7 @@
     <string english="Unfocus audio pause is OFF" translation="Elfokuziĝa sonpaŭzo estas MALŜALTA" explanation="Making another window active will leave the music keep playing." max="38*2"/>
     <string english="Unfocus audio pause is ON" translation="Elfokuziĝa sonpaŭzo estas ŜALTA" explanation="Making another window active will pause the music." max="38*2"/>
     <string english="toggle in-game timer" translation="enluda tempomontro" explanation="menu option"/>
+    <string english="in-game timer" translation="" explanation="touch input menu checkbox, toggles the in-game timer"/>
     <string english="In-Game Timer" translation="Enluda tempomontro" explanation="title" max="20"/>
     <string english="Toggle the in-game timer outside of time trials." translation="Baskuligi la enludan tempomontron ekster tempoprovoj." explanation="" max="38*3"/>
     <string english="In-Game Timer is ON" translation="Enluda tempomontro estas ŜALTA" explanation="" max="38*2"/>
