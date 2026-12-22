@@ -7134,16 +7134,32 @@ void Game::createmenu( enum Menu::MenuName t, bool samemenu/*= false*/ )
         maxspacing = 15;
         break;
     case Menu::audiooptions:
+    {
+        int offset = 0;
         option(loc::gettext("music volume"));
         option(loc::gettext("sound volume"));
         if (music.mmmmmm)
         {
             option(loc::gettext("soundtrack"));
+            offset++;
         }
         option(loc::gettext("return"));
         menuyoff = 0;
         maxspacing = 15;
+
+        auto_buttons = false;
+
+        touch::create_slider(80, 88, 160, loc::gettext("music volume"), &music.user_music_volume, 0, USER_VOLUME_MAX);
+        touch::create_slider(80, 120, 160, loc::gettext("sound volume"), &music.user_sound_volume, 0, USER_VOLUME_MAX);
+
+        if (music.mmmmmm)
+        {
+            touch::create_menu_toggle(80, 152, 160, loc::gettext("MMMMMM soundtrack"), offset + 1, music.usingmmmmmm);
+        }
+
+        touch::create_menu_button(80, 200, 160, 26, loc::gettext("return"), offset + 2);
         break;
+    }
     case Menu::accessibility:
 #if !defined(MAKEANDPLAY)
         option(loc::gettext("unlock play modes"));

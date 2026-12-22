@@ -68,6 +68,7 @@
     <string english="yes, delete everything" translation="tá, scrios gach rud" explanation="menu option"/>
     <string english="yes, delete save" translation="tá, scrios í" explanation="menu option"/>
     <string english="soundtrack" translation="fuaimrian" explanation="menu option"/>
+    <string english="MMMMMM soundtrack" translation="" explanation="touch input menu checkbox, toggles between MMMMMM and PPPPPP soundtracks"/>
     <string english="Soundtrack" translation="Fuaimrian" explanation="title" max="20"/>
     <string english="Toggle between MMMMMM and PPPPPP." translation="Athraigh idir MMMMMM agus PPPPPP." explanation="" max="38*2"/>
     <string english="Current soundtrack: PPPPPP" translation="Fuaimrian reatha: PPPPPP" explanation="" max="38*3"/>

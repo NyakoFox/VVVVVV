@@ -533,6 +533,20 @@ static void menurender(void)
         break;
     }
     case Menu::audiooptions:
+        if (key.using_touch)
+        {
+            font::print(PR_2X | PR_CEN, -1, 30, loc::gettext("Audio Options"), tr, tg, tb);
+            if (music.mmmmmm)
+            {
+                font::print_wrap(PR_CEN, -1, 65, loc::gettext("Adjust volume settings and soundtrack."), tr, tg, tb);
+            }
+            else
+            {
+                font::print_wrap(PR_CEN, -1, 65, loc::gettext("Adjust volume settings."), tr, tg, tb);
+            }
+            return;
+        }
+
         switch (game.currentmenuoption)
         {
         case 0:

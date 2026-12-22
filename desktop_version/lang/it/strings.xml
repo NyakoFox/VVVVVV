@@ -68,6 +68,7 @@
     <string english="yes, delete everything" translation="sì, elimina tutto" explanation="menu option"/>
     <string english="yes, delete save" translation="sì, elimina il salvataggio" explanation="menu option"/>
     <string english="soundtrack" translation="colonna sonora" explanation="menu option"/>
+    <string english="MMMMMM soundtrack" translation="" explanation="touch input menu checkbox, toggles between MMMMMM and PPPPPP soundtracks"/>
     <string english="Soundtrack" translation="Colonna sonora" explanation="title" max="20"/>
     <string english="Toggle between MMMMMM and PPPPPP." translation="Alterna tra MMMMMM e PPPPPP." explanation="" max="38*2"/>
     <string english="Current soundtrack: PPPPPP" translation="Colonna sonora attuale: PPPPPP" explanation="" max="38*3"/>

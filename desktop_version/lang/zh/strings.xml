@@ -68,6 +68,7 @@
     <string english="yes, delete everything" translation="是，删除一切" explanation="menu option"/>
     <string english="yes, delete save" translation="是，删除存档" explanation="menu option"/>
     <string english="soundtrack" translation="音轨" explanation="menu option"/>
+    <string english="MMMMMM soundtrack" translation="" explanation="touch input menu checkbox, toggles between MMMMMM and PPPPPP soundtracks"/>
     <string english="Soundtrack" translation="音轨" explanation="title" max="20" max_local="13"/>
     <string english="Toggle between MMMMMM and PPPPPP." translation="在MMMMMM和PPPPPP之间切换。" explanation="" max="38*2" max_local="25*1"/>
     <string english="Current soundtrack: PPPPPP" translation="当前音轨：PPPPPP" explanation="" max="38*3" max_local="25*2"/>

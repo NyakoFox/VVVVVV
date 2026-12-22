@@ -68,6 +68,7 @@
     <string english="yes, delete everything" translation="네, 모든 걸 삭제해주세요" explanation="menu option"/>
     <string english="yes, delete save" translation="네, 저장 파일을 삭제해주세요" explanation="menu option"/>
     <string english="soundtrack" translation="사운드 트랙" explanation="menu option"/>
+    <string english="MMMMMM soundtrack" translation="" explanation="touch input menu checkbox, toggles between MMMMMM and PPPPPP soundtracks"/>
     <string english="Soundtrack" translation="사운드 트랙" explanation="title" max="20" max_local="16"/>
     <string english="Toggle between MMMMMM and PPPPPP." translation="MMMMM과 PPPPPP 중 하나를 토글합니다." explanation="" max="38*2" max_local="30*2"/>
     <string english="Current soundtrack: PPPPPP" translation="현재 사운드 트랙: PPPPPP" explanation="" max="38*3" max_local="30*3"/>

@@ -68,6 +68,7 @@
     <string english="yes, delete everything" translation="Sí, bórralo todo" explanation="menu option"/>
     <string english="yes, delete save" translation="Sí, borra la partida" explanation="menu option"/>
     <string english="soundtrack" translation="banda sonora" explanation="menu option"/>
+    <string english="MMMMMM soundtrack" translation="" explanation="touch input menu checkbox, toggles between MMMMMM and PPPPPP soundtracks"/>
     <string english="Soundtrack" translation="Banda sonora" explanation="title" max="20"/>
     <string english="Toggle between MMMMMM and PPPPPP." translation="Cambia entre MMMMMM y PPPPPP." explanation="" max="38*2"/>
     <string english="Current soundtrack: PPPPPP" translation="Banda sonora actual: PPPPPP" explanation="" max="38*3"/>

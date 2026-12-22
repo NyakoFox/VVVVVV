@@ -68,6 +68,7 @@
     <string english="yes, delete everything" translation="evet, her şeyi sil" explanation="menu option"/>
     <string english="yes, delete save" translation="evet, kaydı sil" explanation="menu option"/>
     <string english="soundtrack" translation="oyun müziği" explanation="menu option"/>
+    <string english="MMMMMM soundtrack" translation="" explanation="touch input menu checkbox, toggles between MMMMMM and PPPPPP soundtracks"/>
     <string english="Soundtrack" translation="Oyun müziği" explanation="title" max="20"/>
     <string english="Toggle between MMMMMM and PPPPPP." translation="MMMMMM ve PPPPPP arasında geçiş yap." explanation="" max="38*2"/>
     <string english="Current soundtrack: PPPPPP" translation="Şu anki oyun müziği: PPPPPP" explanation="" max="38*3"/>

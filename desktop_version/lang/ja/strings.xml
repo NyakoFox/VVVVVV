@@ -73,6 +73,7 @@
     <string english="yes, delete everything" translation="はい、全て削除します" explanation="menu option"/>
     <string english="yes, delete save" translation="はい、セーブデータを削除します" explanation="menu option"/>
     <string english="soundtrack" translation="サウンドトラック" explanation="menu option"/>
+    <string english="MMMMMM soundtrack" translation="" explanation="touch input menu checkbox, toggles between MMMMMM and PPPPPP soundtracks"/>
     <string english="Soundtrack" translation="サウンドトラック設定" explanation="title" max="20" max_local="20"/>
     <string english="Toggle between MMMMMM and PPPPPP." translation="ゲーム内で再生するサウンドトラックを切り替える。" explanation="" max="38*2" max_local="38*1"/>
     <string english="Current soundtrack: PPPPPP" translation="現在のサウンドトラック: PPPPPP" explanation="" max="38*3" max_local="38*2"/>

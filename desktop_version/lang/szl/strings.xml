@@ -68,6 +68,7 @@
     <string english="yes, delete everything" translation="ja, wyciep wszyjsko" explanation="menu option"/>
     <string english="yes, delete save" translation="ja, wyciep zachowany szpil" explanation="menu option"/>
     <string english="soundtrack" translation="ściyżka klangu" explanation="menu option"/>
+    <string english="MMMMMM soundtrack" translation="" explanation="touch input menu checkbox, toggles between MMMMMM and PPPPPP soundtracks"/>
     <string english="Soundtrack" translation="Ściyżka Klangu." explanation="title" max="20"/>
     <string english="Toggle between MMMMMM and PPPPPP." translation="Przepinej postrzōd MMMMMM i PPPPPP." explanation="" max="38*2"/>
     <string english="Current soundtrack: PPPPPP" translation="Terŏźno ściyżka: PPPPPP" explanation="" max="38*3"/>
