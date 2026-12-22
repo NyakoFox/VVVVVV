@@ -740,6 +740,13 @@ static void menurender(void)
         font::print_wrap(PR_CEN, -1, 100, loc::gettext("Are you sure? This will delete your current saves..."), tr, tg, tb);
         break;
     case Menu::cleardata:
+        if (key.using_touch)
+        {
+            font::print(PR_2X | PR_CEN, -1, 30, loc::gettext("Clear Data"), tr, tg, tb);
+            font::print_wrap(PR_CEN, -1, 65, loc::gettext("Delete your save data."), tr, tg, tb);
+            return;
+        }
+
         if (game.currentmenuoption == 0)
         {
             //Clear Data

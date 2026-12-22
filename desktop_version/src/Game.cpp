@@ -7350,7 +7350,9 @@ void Game::createmenu( enum Menu::MenuName t, bool samemenu/*= false*/ )
         option(loc::gettext("clear custom level data"));
         option(loc::gettext("return"));
         menuyoff = 32;
-        button_y_offset = -32;
+        // no auto buttons for this, let's just make the return button align with the other menus
+        button_y_offset = -28;
+
         break;
     case Menu::cleardatamenu:
     case Menu::clearcustomdatamenu:
