@@ -7168,8 +7168,12 @@ void Game::createmenu( enum Menu::MenuName t, bool samemenu/*= false*/ )
         break;
     }
     case Menu::accessibility:
+    {
+        int index = 0;
+
 #if !defined(MAKEANDPLAY)
         option(loc::gettext("unlock play modes"));
+        touch::create_menu_button(80, 88, 160, 22, loc::gettext("unlock play modes"), index++);
 #endif
         option(loc::gettext("invincibility"), !ingame_titlemode || !incompetitive());
         option(loc::gettext("slowdown"), !ingame_titlemode || !incompetitive());
@@ -7179,7 +7183,19 @@ void Game::createmenu( enum Menu::MenuName t, bool samemenu/*= false*/ )
         option(loc::gettext("return"));
         menuyoff = 0;
         maxspacing = 15;
+        auto_buttons = false;
+
+        touch::create_menu_toggle(80, 134, 160, loc::gettext("invincibility"), index++, map.invincibility, !ingame_titlemode || !incompetitive());
+
+        touch::create_menu_button(80, 112, 160, 22, loc::gettext("slowdown"), index++, !ingame_titlemode || !incompetitive());
+
+        touch::create_menu_toggle(80, 150, 160, loc::gettext("animated backgrounds"), index++, !colourblindmode);
+        touch::create_menu_toggle(80, 166, 160, loc::gettext("screen effects"), index++, !noflashingmode);
+        touch::create_menu_toggle(80, 182, 160, loc::gettext("text outline"), index++, !graphics.notextoutline);
+
+        touch::create_menu_button(80, 200, 160, 26, loc::gettext("return"), index++);
         break;
+    }
     case Menu::controller:
         option(loc::gettext("analog stick sensitivity"));
         option(loc::gettext("bind flip"));

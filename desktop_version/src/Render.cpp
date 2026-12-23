@@ -1309,6 +1309,13 @@ static void menurender(void)
     }
     case Menu::accessibility:
     {
+        if (key.using_touch)
+        {
+            font::print(PR_2X | PR_CEN, -1, 30, loc::gettext("Accessibility"), tr, tg, tb);
+            font::print_wrap(PR_CEN, -1, 65, loc::gettext("Disable screen effects, enable slowdown modes or invincibility."), tr, tg, tb);
+            return;
+        }
+
 #ifdef MAKEANDPLAY
  #define OFFSET 0
 #else
