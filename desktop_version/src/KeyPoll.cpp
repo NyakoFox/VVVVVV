@@ -6,6 +6,7 @@
 #include "Alloc.h"
 #include "ButtonGlyphs.h"
 #include "Constants.h"
+#include "DLLHook.h"
 #include "Editor.h"
 #include "Exit.h"
 #include "Game.h"
@@ -106,6 +107,8 @@ static int changemousestate(
     const bool show,
     const bool hide
 ) {
+    return 0;
+
     bool visible;
 
     if (timeout > 0)
@@ -222,20 +225,20 @@ void KeyPoll::Poll(void)
     bool altpressed = false;
     bool fullscreenkeybind = false;
     SDL_Gamepad *controller = NULL;
-    SDL_Event evt;
+    VVV_Event evt;
     bool should_recompute_textboxes = false;
     bool active_input_device_changed = false;
     bool keyboard_was_active = BUTTONGLYPHS_keyboard_is_active();
-    while (SDL_PollEvent(&evt))
+    while (VVV_PollEvent(&evt))
     {
         switch (evt.type)
         {
-        /* Keyboard Input */
-        case SDL_EVENT_KEY_DOWN:
+            /* Keyboard Input */
+        case VVV_EventType_KEYDOWN:
         {
-            keymap[evt.key.key] = true;
+            keymap[evt.keysym] = true;
 
-            if (evt.key.key == SDLK_BACKSPACE)
+            if (evt.keysym == SDLK_BACKSPACE)
             {
                 pressedbackspace = true;
             }
@@ -245,15 +248,15 @@ void KeyPoll::Poll(void)
 #else
             altpressed = keymap[SDLK_LALT] || keymap[SDLK_RALT];
 #endif
-            bool returnpressed = evt.key.key == SDLK_RETURN;
-            bool fpressed = evt.key.key == SDLK_F;
-            bool f11pressed = evt.key.key == SDLK_F11;
+            bool returnpressed = evt.keysym == SDLK_RETURN;
+            bool fpressed = evt.keysym == SDLK_F;
+            bool f11pressed = evt.keysym == SDLK_F11;
             if ((altpressed && (returnpressed || fpressed)) || f11pressed)
             {
                 fullscreenkeybind = true;
             }
 
-            if (loc::show_translator_menu && evt.key.key == SDLK_F8 && !evt.key.repeat)
+            if (loc::show_translator_menu && evt.keysym == SDLK_F8 && !evt.repeat)
             {
                 if (keymap[SDLK_LCTRL])
                 {
@@ -269,19 +272,11 @@ void KeyPoll::Poll(void)
                 }
             }
 
-            if (evt.key.key == SDLK_F6 && !evt.key.repeat)
-            {
-                const bool success = SaveScreenshot();
-                game.old_screenshot_border_timer = 255;
-                game.screenshot_border_timer = 255;
-                game.screenshot_saved_success = success;
-            }
-
             BUTTONGLYPHS_keyboard_set_active(true);
 
             if (textentry())
             {
-                if (evt.key.key == SDLK_BACKSPACE && !keybuffer.empty())
+                if (evt.keysym == SDLK_BACKSPACE && !keybuffer.empty())
                 {
                     keybuffer.erase(UTF8_backspace(keybuffer.c_str(), keybuffer.length()));
                     if (keybuffer.empty())
@@ -289,8 +284,8 @@ void KeyPoll::Poll(void)
                         linealreadyemptykludge = true;
                     }
                 }
-                else if (    evt.key.key == SDLK_V &&
-                        keymap[SDLK_LCTRL]    )
+                else if (evt.keysym == SDLK_V &&
+                    keymap[SDLK_LCTRL])
                 {
                     char* text = SDL_GetClipboardText();
                     if (text != NULL)
@@ -299,8 +294,8 @@ void KeyPoll::Poll(void)
                         VVV_free(text);
                     }
                 }
-                else if (    evt.key.key == SDLK_X &&
-                        keymap[SDLK_LCTRL]    )
+                else if (evt.keysym == SDLK_X &&
+                    keymap[SDLK_LCTRL])
                 {
                     if (SDL_SetClipboardText(keybuffer.c_str()))
                     {
@@ -310,90 +305,79 @@ void KeyPoll::Poll(void)
             }
             break;
         }
-        case SDL_EVENT_KEY_UP:
-            keymap[evt.key.key] = false;
-            if (evt.key.key == SDLK_BACKSPACE)
+        case VVV_EventType_KEYUP:
+            keymap[evt.keysym] = false;
+            if (evt.keysym == SDLK_BACKSPACE)
             {
                 pressedbackspace = false;
             }
             break;
-        case SDL_EVENT_TEXT_INPUT:
-            if (!altpressed)
-            {
-                keybuffer += evt.text.text;
-            }
-            break;
-        case SDL_EVENT_TEXT_EDITING:
-            imebuffer = evt.edit.text;
-            imebuffer_start = evt.edit.start;
-            imebuffer_length = evt.edit.length;
-            break;
 
-        /* Mouse Input */
-        case SDL_EVENT_MOUSE_MOTION:
-            raw_mousex = evt.motion.x;
-            raw_mousey = evt.motion.y;
+            /* Mouse Input */
+        case VVV_EventType_MOUSEMOTION:
+            raw_mousex = evt.x;
+            raw_mousey = evt.y;
             break;
-        case SDL_EVENT_MOUSE_BUTTON_DOWN:
-            switch (evt.button.button)
+        case VVV_EventType_MOUSEBUTTONDOWN:
+            switch (evt.button)
             {
             case SDL_BUTTON_LEFT:
-                raw_mousex = evt.button.x;
-                raw_mousey = evt.button.y;
+                raw_mousex = evt.x;
+                raw_mousey = evt.y;
                 leftbutton = 1;
                 break;
             case SDL_BUTTON_RIGHT:
-                raw_mousex = evt.button.x;
-                raw_mousey = evt.button.y;
+                raw_mousex = evt.x;
+                raw_mousey = evt.y;
                 rightbutton = 1;
                 break;
             case SDL_BUTTON_MIDDLE:
-                raw_mousex = evt.button.x;
-                raw_mousey = evt.button.y;
+                raw_mousex = evt.x;
+                raw_mousey = evt.y;
                 middlebutton = 1;
                 break;
             }
             break;
-        case SDL_EVENT_MOUSE_BUTTON_UP:
-            switch (evt.button.button)
+        case VVV_EventType_MOUSEBUTTONUP:
+            switch (evt.button)
             {
             case SDL_BUTTON_LEFT:
-                raw_mousex = evt.button.x;
-                raw_mousey = evt.button.y;
-                leftbutton=0;
+                raw_mousex = evt.x;
+                raw_mousey = evt.y;
+                leftbutton = 0;
                 break;
             case SDL_BUTTON_RIGHT:
-                raw_mousex = evt.button.x;
-                raw_mousey = evt.button.y;
-                rightbutton=0;
+                raw_mousex = evt.x;
+                raw_mousey = evt.y;
+                rightbutton = 0;
                 break;
             case SDL_BUTTON_MIDDLE:
-                raw_mousex = evt.button.x;
-                raw_mousey = evt.button.y;
-                middlebutton=0;
+                raw_mousex = evt.x;
+                raw_mousey = evt.y;
+                middlebutton = 0;
                 break;
             }
             break;
 
-        /* Controller Input */
-        case SDL_EVENT_GAMEPAD_BUTTON_DOWN:
-            buttonmap[(SDL_GamepadButton) evt.gbutton.button] = true;
+            /* Controller Input */
+        case VVV_EventType_GAMEPAD_BUTTON_DOWN:
+            buttonmap[(SDL_GamepadButton)evt.gbutton.button] = true;
             BUTTONGLYPHS_keyboard_set_active(false);
 
-            controller = controllers[evt.gbutton.which];
+            controller = controllers[evt.gamepad_id];
             BUTTONGLYPHS_update_layout(controller);
             break;
-        case SDL_EVENT_GAMEPAD_BUTTON_UP:
-            buttonmap[(SDL_GamepadButton) evt.gbutton.button] = false;
+        case VVV_EventType_GAMEPAD_BUTTON_UP:
+            buttonmap[(SDL_GamepadButton)evt.gbutton.button] = false;
             break;
-        case SDL_EVENT_GAMEPAD_AXIS_MOTION:
+        case VVV_EventType_GAMEPAD_AXIS_MOTION:
         {
             const int threshold = getThreshold();
             switch (evt.gaxis.axis)
             {
             case SDL_GAMEPAD_AXIS_LEFTX:
-                if (    evt.gaxis.value > -threshold &&
-                    evt.gaxis.value < threshold    )
+                if (evt.gaxis.value > -threshold &&
+                    evt.gaxis.value < threshold)
                 {
                     xVel = 0;
                 }
@@ -403,8 +387,8 @@ void KeyPoll::Poll(void)
                 }
                 break;
             case SDL_GAMEPAD_AXIS_LEFTY:
-                if (    evt.gaxis.value > -threshold &&
-                    evt.gaxis.value < threshold    )
+                if (evt.gaxis.value > -threshold &&
+                    evt.gaxis.value < threshold)
                 {
                     yVel = 0;
                 }
@@ -416,27 +400,21 @@ void KeyPoll::Poll(void)
             }
             BUTTONGLYPHS_keyboard_set_active(false);
 
-            controller = controllers[evt.gaxis.which];
+            controller = controllers[evt.gamepad_id];
             BUTTONGLYPHS_update_layout(controller);
             break;
         }
-        case SDL_EVENT_GAMEPAD_ADDED:
+        case VVV_EventType_GAMEPAD_ADDED:
         {
-            controller = SDL_OpenGamepad(evt.cdevice.which);
-            vlog_info(
-                "Opened SDL_Gamepad ID #%i, %s",
-                evt.cdevice.which,
-                SDL_GetGamepadName(controller)
-            );
-            controllers[SDL_GetJoystickID(SDL_GetGamepadJoystick(controller))] = controller;
+            controllers[evt.gamepad_id] = controller;
             BUTTONGLYPHS_keyboard_set_active(false);
             BUTTONGLYPHS_update_layout(controller);
             break;
         }
-        case SDL_EVENT_GAMEPAD_REMOVED:
+        case VVV_EventType_GAMEPAD_REMOVED:
         {
-            controller = controllers[evt.cdevice.which];
-            controllers.erase(evt.cdevice.which);
+            controller = controllers[evt.gamepad_id];
+            controllers.erase(evt.gamepad_id);
             vlog_info("Closing %s", SDL_GetGamepadName(controller));
             SDL_CloseGamepad(controller);
             if (controllers.empty())
@@ -445,99 +423,6 @@ void KeyPoll::Poll(void)
             }
             break;
         }
-
-        case SDL_EVENT_RENDER_TARGETS_RESET:
-            gameScreen.recacheTextures();
-            break;
-
-        /* Window Resize */
-        case SDL_EVENT_WINDOW_RESIZED:
-            if (SDL_GetWindowFlags(
-                SDL_GetWindowFromID(evt.window.windowID)
-            ) & SDL_WINDOW_INPUT_FOCUS)
-            {
-                resetWindow = true;
-            }
-            break;
-
-        /* Window Focus */
-        case SDL_EVENT_WINDOW_FOCUS_GAINED:
-            if (!game.disablepause)
-            {
-                isActive = true;
-                if ((!game.disableaudiopause || !game.disabletemporaryaudiopause) && music.currentsong != -1)
-                {
-                    music.resume();
-                    music.resumeef();
-                }
-            }
-            if (SDL_strcmp(SDL_GetCurrentVideoDriver(), "x11") == 0)
-            {
-                if (wasFullscreen)
-                {
-                    gameScreen.isWindowed = false;
-                    SDL_SetWindowFullscreen(
-                        SDL_GetWindowFromID(evt.window.windowID),
-                        true
-                    );
-                }
-            }
-            SDL_DisableScreenSaver();
-            break;
-        case SDL_EVENT_WINDOW_FOCUS_LOST:
-            if (!game.disablepause)
-            {
-                isActive = false;
-                if (!game.disableaudiopause || !game.disabletemporaryaudiopause)
-                {
-                    music.pause();
-                    music.pauseef();
-                }
-            }
-
-            if (SDL_strcmp(SDL_GetCurrentVideoDriver(), "x11") == 0)
-            {
-                wasFullscreen = !gameScreen.isWindowed;
-                gameScreen.isWindowed = true;
-                SDL_SetWindowFullscreen(
-                    SDL_GetWindowFromID(evt.window.windowID),
-                    false
-                );
-            }
-            SDL_EnableScreenSaver();
-            break;
-
-        /* Mouse Focus */
-        case SDL_EVENT_WINDOW_MOUSE_ENTER:
-            SDL_DisableScreenSaver();
-            break;
-        case SDL_EVENT_WINDOW_MOUSE_LEAVE:
-            SDL_EnableScreenSaver();
-            break;
-
-        /* Quit Event */
-        case SDL_EVENT_QUIT:
-            VVV_exit(0);
-            break;
-        }
-
-        switch (evt.type)
-        {
-        case SDL_EVENT_KEY_DOWN:
-            if (evt.key.repeat == 0)
-            {
-                hidemouse = true;
-            }
-            break;
-        case SDL_EVENT_TEXT_INPUT:
-        case SDL_EVENT_GAMEPAD_BUTTON_DOWN:
-        case SDL_EVENT_GAMEPAD_AXIS_MOTION:
-            hidemouse = true;
-            break;
-        case SDL_EVENT_MOUSE_MOTION:
-        case SDL_EVENT_MOUSE_BUTTON_DOWN:
-            showmouse = true;
-            break;
         }
     }
 
@@ -567,8 +452,8 @@ void KeyPoll::Poll(void)
     float scale_y = (float)window_height / (float)scaled_window_height;
 
     // Use screen stretch information to modify the coordinates (as we implement stretching manually)
-    mousex = ((raw_mousex * scale_x) - rect.x) * SCREEN_WIDTH_PIXELS / rect.w;
-    mousey = ((raw_mousey * scale_y) - rect.y) * SCREEN_HEIGHT_PIXELS / rect.h;
+    mousex = raw_mousex; //((raw_mousex * scale_x) - rect.x) * SCREEN_WIDTH_PIXELS / rect.w;
+    mousey = raw_mousey; //((raw_mousey * scale_y) - rect.y) * SCREEN_HEIGHT_PIXELS / rect.h;
 
     active_input_device_changed = keyboard_was_active != BUTTONGLYPHS_keyboard_is_active();
     should_recompute_textboxes |= active_input_device_changed;

@@ -1,24 +1,8 @@
 name: CI
 
-# Only trigger workflow when code changes, or this file is changed.
-# Android has a different workflow and different rules.
-on:
-  push:
-    paths:
-      - "desktop_version/CMakeLists.txt"
-      - "desktop_version/src/**.cpp"
-      - "desktop_version/src/**.c"
-      - "desktop_version/src/**.h"
-      - "third_party/**"
-      - ".github/workflows/ci.yml"
-  pull_request:
-    paths:
-      - "desktop_version/CMakeLists.txt"
-      - "desktop_version/src/**.cpp"
-      - "desktop_version/src/**.c"
-      - "desktop_version/src/**.h"
-      - "third_party/**"
-      - ".github/workflows/ci.yml"
+# Trigger on every push and pull request.
+# Different from upstream as artifacts are created.
+on: [push, pull_request]
 
 permissions:
   contents: read
@@ -38,8 +22,6 @@ jobs:
     runs-on: macos-latest
 
     env:
-      CXXFLAGS: -I/usr/local/include/SDL2
-      LDFLAGS: -L/usr/local/lib
       HOMEBREW_NO_ENV_HINTS: 1 # Suppress brew update hints
 
     steps:
@@ -47,41 +29,43 @@ jobs:
       with:
         submodules: true
 
-    - name: Cache Homebrew packages
-      id: cache-brew
+    - name: Install Ninja
+      run: brew install ninja
+
+    - name: Build static SDL3
+      run: |
+        curl -LJO https://github.com/libsdl-org/SDL/releases/download/release-3.4.12/SDL3-3.4.12.tar.gz
+        tar -xf SDL3-3.4.12.tar.gz
+        cmake -S SDL3-3.4.12 -B SDL3-3.4.12/build \
+          -DCMAKE_BUILD_TYPE=Release \
+          -DCMAKE_INSTALL_PREFIX="$HOME/.local" \
+          -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" \
+          -DCMAKE_OSX_DEPLOYMENT_TARGET=10.9 \
+          -DCMAKE_POSITION_INDEPENDENT_CODE=ON \
+          -DSDL_SHARED=OFF \
+          -DSDL_STATIC=ON
+        cmake --build SDL3-3.4.12/build --target install --parallel
+
+    - name: Cache CMake build folder
+      id: cache-cmake-build
       uses: actions/cache@v3
       with:
-        path: |
-          /usr/local/Cellar/ninja
-          /usr/local/Cellar/sdl2
-          /usr/local/opt/sdl2 # Symlink often used
-        key: ${{ runner.os }}-brew-${{ hashFiles('/usr/local/Homebrew/Library/Taps/homebrew/homebrew-core/Formula/ninja.rb', '/usr/local/Homebrew/Library/Taps/homebrew/homebrew-core/Formula/sdl2.rb') }} # Using hash of formula files if available, or a fixed key for simplicity if not easily determined
+        path: ${{ env.SRC_DIR_PATH }}/build
+        key: ${{ runner.os }}-cmake-build-${{ hashFiles(format('{0}/CMakeLists.txt', env.SRC_DIR_PATH)) }}
 
-    - name: Install dependencies
-      if: steps.cache-brew.outputs.cache-hit != 'true'
-      run: brew install ninja sdl2
-
-    - name: CMake configure (default version)
+    - name: CMake configure
       run: |
         mkdir -p ${SRC_DIR_PATH}/build && cd ${SRC_DIR_PATH}/build
-        cmake -G Ninja ..
-    - name: Build (default version)
+        cmake -GNinja -DCMAKE_PREFIX_PATH="$HOME/.local" ..
+    - name: Build
       run: ninja -C ${SRC_DIR_PATH}/build
 
-    - name: CMake configure (official)
-      run: |
-        cd ${SRC_DIR_PATH}/build
-        cmake -DOFFICIAL_BUILD=ON ..
-    - name: Build (official)
-      run: |
-        ninja -C ${SRC_DIR_PATH}/build
+    - name: Upload binary
+      uses: actions/upload-artifact@v4
+      with:
+        name: Vlib-macos
+        path: ${{ env.SRC_DIR_PATH }}/build/libVVVVVV.dylib
 
-    - name: CMake configure (M&P)
-      run: |
-        cd ${SRC_DIR_PATH}/build
-        cmake -DOFFICIAL_BUILD=OFF -DMAKEANDPLAY=ON ..
-    - name: Build (M&P)
-      run: ninja -C ${SRC_DIR_PATH}/build
 
   build-lin:
     name: Build (Steam Linux Runtime Sniper)
@@ -94,26 +78,37 @@ jobs:
       with:
         submodules: true
 
-    - name: CMake configure (default version)
+    - name: Build static SDL3
+      run: |
+        curl -LJO https://github.com/libsdl-org/SDL/releases/download/release-3.4.12/SDL3-3.4.12.tar.gz
+        tar -xf SDL3-3.4.12.tar.gz
+        cmake -S SDL3-3.4.12 -B SDL3-3.4.12/build \
+          -DCMAKE_BUILD_TYPE=Release \
+          -DCMAKE_INSTALL_PREFIX=/usr/local \
+          -DCMAKE_POSITION_INDEPENDENT_CODE=ON \
+          -DSDL_SHARED=OFF \
+          -DSDL_STATIC=ON
+        cmake --build SDL3-3.4.12/build --target install --parallel
+
+    - name: Cache CMake build folder
+      id: cache-cmake-build
+      uses: actions/cache@v3
+      with:
+        path: ${{ env.SRC_DIR_PATH }}/build
+        key: ${{ runner.os }}-cmake-build-${{ hashFiles(format('{0}/CMakeLists.txt', env.SRC_DIR_PATH)) }}
+
+    - name: CMake configure
       run: |
         mkdir -p ${SRC_DIR_PATH}/build && cd ${SRC_DIR_PATH}/build
         cmake -G Ninja ..
-    - name: Build (default version)
+    - name: Build
       run: ninja -C ${SRC_DIR_PATH}/build
 
-    - name: CMake configure (official)
-      run: |
-        cd ${SRC_DIR_PATH}/build
-        cmake -G Ninja -DOFFICIAL_BUILD=ON ..
-    - name: Build (official)
-      run: ninja -C ${SRC_DIR_PATH}/build
-
-    - name: CMake configure (M&P)
-      run: |
-        cd ${SRC_DIR_PATH}/build
-        cmake -G Ninja -DOFFICIAL_BUILD=OFF -DMAKEANDPLAY=ON ..
-    - name: Build (M&P)
-      run: ninja -C ${SRC_DIR_PATH}/build
+    - name: Upload binary
+      uses: actions/upload-artifact@v4
+      with:
+        name: Vlib-ubuntu
+        path: ${{ env.SRC_DIR_PATH }}/build/libVVVVVV.so
 
   build-win:
     name: Build (windows-latest)
@@ -121,60 +116,68 @@ jobs:
     runs-on: windows-latest
 
     env:
-      SDL_VERSION: 3.4.0
+      VCPKG_BINARY_SOURCES: "clear;x-gha,readwrite"
 
     steps:
     - uses: actions/checkout@v4
       with:
         submodules: true
 
-    - name: Cache SDL
-      id: cache-windows-sdl
-      uses: actions/cache@v3
-      env:
-        cache-name: cache-sdl
+    - name: Export GitHub Actions cache environment variables
+      uses: actions/github-script@v6
       with:
-        path: C:\SDL3-*
-        key: ${{ runner.os }}-build-${{ env.cache-name }}-${{ env.SDL_VERSION }}
+        script: |
+          core.exportVariable('ACTIONS_CACHE_URL', process.env.ACTIONS_CACHE_URL || '');
+          core.exportVariable('ACTIONS_RUNTIME_TOKEN', process.env.ACTIONS_RUNTIME_TOKEN || '');
 
-    - if: ${{ steps.cache-windows-sdl.outputs.cache-hit != 'true' }}
-      name: Download SDL if not cached
+    - name: Install SDL
       run: |
-        Invoke-WebRequest "https://github.com/libsdl-org/SDL/releases/download/release-$env:SDL_VERSION/SDL3-devel-$env:SDL_VERSION-VC.zip" -OutFile C:\SDL.zip
-        Expand-Archive C:\SDL.zip -DestinationPath C:\
+        vcpkg install sdl3:x86-windows-static sdl3:x64-windows-static
 
-    - name: CMake initial configure/generate
+    - name: CMake initial configure/generate (Win32)
       run: |
         mkdir $env:SRC_DIR_PATH/build
         cd $env:SRC_DIR_PATH/build
-        $env:LDFLAGS =  "/LIBPATH:C:\SDL3-$env:SDL_VERSION\lib\x86 "
         cmake -G "Visual Studio 18 2026" -A Win32 `
-              -DSDL3_INCLUDE_DIRS="C:\SDL3-$env:SDL_VERSION\include" `
-              -DSDL3_LIBRARIES="SDL3" ..
+              -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_INSTALLATION_ROOT\scripts\buildsystems\vcpkg.cmake" `
+              -DVCPKG_TARGET_TRIPLET=x86-windows-static `
+              -DCMAKE_BUILD_TYPE=Release ..
 
-    - name: CMake configure (default version)
+    - name: CMake configure (Win32)
       run: |
         cd $env:SRC_DIR_PATH/build
         cmake ..
-    - name: Build (default version)
+    - name: Build (Win32)
       run: |
         cd $env:SRC_DIR_PATH/build
-        cmake --build .
+        cmake --build . --config Release
 
-    - name: CMake configure (official)
-      run: |
-        cd $env:SRC_DIR_PATH/build
-        cmake -DOFFICIAL_BUILD=ON ..
-    - name: Build (official)
-      run: |
-        cd $env:SRC_DIR_PATH/build
-        cmake --build .
+    - name: Upload binary (Win32)
+      uses: actions/upload-artifact@v4
+      with:
+        name: Vlib-win32-windows
+        path: ${{ env.SRC_DIR_PATH }}/build/Release/VVVVVV.dll
 
-    - name: CMake configure (M&P)
+    - name: CMake initial configure/generate (x64)
       run: |
-        cd $env:SRC_DIR_PATH/build
-        cmake -DOFFICIAL_BUILD=OFF -DMAKEANDPLAY=ON ..
-    - name: Build (M&P)
+        mkdir $env:SRC_DIR_PATH/build-64
+        cd $env:SRC_DIR_PATH/build-64
+        cmake -G "Visual Studio 18 2026" -A x64 `
+              -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_INSTALLATION_ROOT\scripts\buildsystems\vcpkg.cmake" `
+              -DVCPKG_TARGET_TRIPLET=x64-windows-static `
+              -DCMAKE_BUILD_TYPE=Release ..
+
+    - name: CMake configure (x64)
       run: |
-        cd $env:SRC_DIR_PATH/build
-        cmake --build .
+        cd $env:SRC_DIR_PATH/build-64
+        cmake ..
+    - name: Build (x64)
+      run: |
+        cd $env:SRC_DIR_PATH/build-64
+        cmake --build . --config Release
+
+    - name: Upload binary (x64)
+      uses: actions/upload-artifact@v4
+      with:
+        name: Vlib-x64-windows
+        path: ${{ env.SRC_DIR_PATH }}/build-64/Release/VVVVVV.dll

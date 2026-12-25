@@ -1700,7 +1700,7 @@ void scriptclass::run(void)
             }
             else if (words[0] == "rollcredits")
             {
-                if (map.custommode && !map.custommodeforreal)
+                if (true)
                 {
                     game.returntoeditor();
                     ed.show_note(loc::gettext("Rolled credits"));
@@ -2765,9 +2765,6 @@ void scriptclass::run(void)
 static void gotoerrorloadinglevel(void)
 {
     game.quittomenu();
-    game.createmenu(Menu::errorloadinglevel);
-    music.currentsong = -1; /* otherwise music.play won't work */
-    music.play(Music_PRESENTINGVVVVVV);
 }
 
 #define DECLARE_MODE_FUNC(funcname, modename) \
@@ -2823,6 +2820,7 @@ void scriptclass::startgamemode(const enum StartMode mode)
     switch (mode)
     {
     case Start_EDITORPLAYTESTING:
+    case Start_CUSTOM_QUICKSAVE:
         break;
     default:
         textbox_colours.clear();
@@ -3097,12 +3095,12 @@ void scriptclass::startgamemode(const enum StartMode mode)
         map.custommodeforreal = true;
         map.custommode = true;
 
-        std::string filename = std::string(cl.ListOfMetaData[game.playcustomlevel].filename);
-        if (!cl.load(filename))
-        {
-            gotoerrorloadinglevel();
-            return;
-        }
+        //std::string filename = std::string(cl.ListOfMetaData[game.playcustomlevel].filename);
+        //if (!cl.load(filename))
+        //{
+        //    gotoerrorloadinglevel();
+        //    return;
+        //}
         cl.findstartpoint();
 
         map.customshowmm = true;

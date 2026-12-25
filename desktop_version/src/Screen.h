@@ -39,6 +39,7 @@ public:
     int scalingMode;
     bool vsync;
 
+    SDL_Surface *m_screen;
     SDL_Window *m_window;
     SDL_Renderer *m_renderer;
 };

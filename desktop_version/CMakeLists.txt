@@ -3,6 +3,20 @@
 
 cmake_minimum_required(VERSION 2.8.12...3.5)
 
+if(WIN32)
+    cmake_policy(SET CMP0091 NEW)
+    set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+
+    if(NOT DEFINED VCPKG_TARGET_TRIPLET)
+        if(CMAKE_GENERATOR_PLATFORM STREQUAL "Win32" OR CMAKE_SIZEOF_VOID_P EQUAL 4)
+            set(VCPKG_TARGET_TRIPLET "x86-windows-static" CACHE STRING "")
+        else()
+            set(VCPKG_TARGET_TRIPLET "x64-windows-static" CACHE STRING "")
+        endif()
+    endif()
+
+endif()
+
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 # CMake Options
@@ -41,7 +55,8 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
             message(WARNING "CMAKE_OSX_SYSROOT not set and macOS 10.9 SDK not found! Using default one.")
         endif()
     endif()
-    set(CMAKE_OSX_DEPLOYMENT_TARGET 10.9)
+    set(CMAKE_OSX_DEPLOYMENT_TARGET 10.9 CACHE STRING "" FORCE)
+    set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64" CACHE STRING "" FORCE)
     link_directories(/usr/local/lib)
     add_compile_options(-Werror=partial-availability)
 elseif(CMAKE_SYSTEM_NAME STREQUAL "iOS")
@@ -83,6 +98,7 @@ set(VVV_CXX_SRC
     src/ButtonGlyphs.cpp
     src/CustomLevels.cpp
     src/CWrappers.cpp
+    src/DLLHook.cpp
     src/Editor.cpp
     src/Ent.cpp
     src/Entity.cpp
@@ -147,37 +163,7 @@ endif()
 set(VVV_SRC ${VVV_CXX_SRC} ${VVV_C_SRC})
 
 # Executable information
-if(WIN32)
-    add_executable(VVVVVV WIN32 ${VVV_SRC} icon.rc)
-elseif(ANDROID)
-    add_library(VVVVVV SHARED ${VVV_SRC})
-elseif(CMAKE_SYSTEM_NAME STREQUAL "iOS")
-    file(GLOB_RECURSE REPO_RESOURCES "fonts/*" "lang/*")
-
-    add_executable(VVVVVV MACOSX_BUNDLE ${VVV_SRC} ${DATA_ZIP} AppIcon.xcassets ${REPO_RESOURCES})
-    set_target_properties(VVVVVV PROPERTIES
-        XCODE_ATTRIBUTE_PRODUCT_BUNDLE_IDENTIFIER "com.distractionware.vvvvvvmobile"
-        XCODE_ATTRIBUTE_PRODUCT_NAME "VVVVVV"
-        XCODE_ATTRIBUTE_TARGETED_DEVICE_FAMILY "1,2" # iPhone, iPad
-        XCODE_ATTRIBUTE_CURRENT_PROJECT_VERSION "2.5"
-        XCODE_ATTRIBUTE_MARKETING_VERSION "2.5"
-        XCODE_ATTRIBUTE_ASSETCATALOG_COMPILER_APPICON_NAME AppIcon
-        XCODE_ATTRIBUTE_GENERATE_INFOPLIST_FILE YES
-        MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/Info.plist"
-        XCODE_ATTRIBUTE_INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace YES
-        XCODE_ATTRIBUTE_INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents YES
-        RESOURCE "${DATA_ZIP};AppIcon.xcassets"
-    )
-
-    foreach(REPO_FILE ${REPO_RESOURCES})
-        file(RELATIVE_PATH REPO_FILE_REL "${CMAKE_CURRENT_SOURCE_DIR}" ${REPO_FILE})
-        get_filename_component(REPO_FILE_DIR ${REPO_FILE_REL} DIRECTORY)
-        set_property(SOURCE ${REPO_FILE} PROPERTY MACOSX_PACKAGE_LOCATION "Resources/${REPO_FILE_DIR}")
-        source_group("Resources/${REPO_FILE_DIR}" FILES "${REPO_FILE}")
-    endforeach()
-else()
-    add_executable(VVVVVV ${VVV_SRC})
-endif()
+add_library(VVVVVV SHARED ${VVV_SRC})
 
 # Include Directories
 if(BUNDLE_DEPENDENCIES)
@@ -336,16 +322,21 @@ if(MSVC)
     endif()
 else()
     string(REGEX REPLACE "-std=[a-z0-9]+" "" CMAKE_C_FLAGS "${CMAKE_C_FLAGS}")
-    set_source_files_properties(${VVV_C_SRC} PROPERTIES COMPILE_FLAGS -std=c99)
+    set_source_files_properties(${VVV_C_SRC} PROPERTIES COMPILE_FLAGS -std=c99 -shared -fPIC)
 
     string(REGEX REPLACE "-std=[a-z0-9+]+" "" CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
+    set_source_files_properties(${VVV_CXX_SRC} PROPERTIES COMPILE_FLAGS -std=c++98 -shared -fPIC)
     string(REPLACE "-fexceptions" "" CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
     string(REPLACE "-frtti" "" CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
     set_source_files_properties(${VVV_CXX_SRC} PROPERTIES COMPILE_FLAGS "-std=c++98 -fno-exceptions -fno-rtti")
 
     # Dependencies (as needed)
-    set_source_files_properties(${FAUDIO_SRC} PROPERTIES COMPILE_FLAGS -std=c99)
-    set_source_files_properties(${CHM_SRC} PROPERTIES COMPILE_FLAGS -std=c99)
+    set_source_files_properties(${FAUDIO_SRC} PROPERTIES COMPILE_FLAGS "-std=c99 -shared -fPIC")
+    set_source_files_properties(${CHM_SRC} PROPERTIES COMPILE_FLAGS "-std=c99 -shared -fPIC")
+    set_source_files_properties(${XML2_SRC} PROPERTIES COMPILE_FLAGS "-shared -fPIC")
+    set_source_files_properties(${PFS_SRC} PROPERTIES COMPILE_FLAGS "-shared -fPIC")
+    set_source_files_properties(${PNG_SRC} PROPERTIES COMPILE_FLAGS "-shared -fPIC")
+    set_source_files_properties(${SBIDI_SRC} PROPERTIES COMPILE_FLAGS "-shared -fPIC")
 endif()
 
 add_library(c-hashmap-static STATIC ${CHM_SRC})
@@ -449,55 +440,24 @@ foreach(static_library IN LISTS STATIC_LIBRARIES)
 endforeach(static_library)
 
 
-# SDL3 Dependency (Detection pulled from FAudio)
+# SDL3 Dependency
 if(DEFINED SDL3_INCLUDE_DIRS AND DEFINED SDL3_LIBRARIES)
-    message(STATUS "Using pre-defined SDL3 variables SDL3_INCLUDE_DIRS and SDL3_LIBRARIES")
+    message(STATUS "Using explicit SDL3 variables")
     target_include_directories(VVVVVV SYSTEM PRIVATE "$<BUILD_INTERFACE:${SDL3_INCLUDE_DIRS}>")
     target_link_libraries(VVVVVV PUBLIC ${SDL3_LIBRARIES})
     if(BUNDLE_DEPENDENCIES)
         target_include_directories(faudio-static SYSTEM PRIVATE "$<BUILD_INTERFACE:${SDL3_INCLUDE_DIRS}>")
-        target_link_libraries(faudio-static ${SDL3_LIBRARIES})
+        target_link_libraries(faudio-static PUBLIC ${SDL3_LIBRARIES})
     endif()
-elseif (EMSCRIPTEN)
-    message(STATUS "Using Emscripten SDL3")
-    target_compile_options(VVVVVV PUBLIC -sUSE_SDL=3)
-    target_link_libraries(VVVVVV PUBLIC -sUSE_SDL=3)
-    if(BUNDLE_DEPENDENCIES)
-        target_compile_options(faudio-static PUBLIC -sUSE_SDL=3)
-        target_link_libraries(faudio-static PUBLIC -sUSE_SDL=3)
-    endif()
-elseif(DEFINED SDL3_FRAMEWORK)
-    message(STATUS "Using pre-defined SDL3 variable SDL3_FRAMEWORK")
-    target_include_directories(VVVVVV SYSTEM PRIVATE "$<BUILD_INTERFACE:${SDL3_FRAMEWORK}/Headers>")
-    target_link_libraries(VVVVVV PUBLIC ${SDL3_FRAMEWORK})
-    if(BUNDLE_DEPENDENCIES)
-        target_include_directories(faudio-static SYSTEM PRIVATE "$<BUILD_INTERFACE:${SDL3_FRAMEWORK}/Headers>")
-        target_link_libraries(faudio-static PUBLIC ${SDL3_FRAMEWORK})
-    endif()
-    set_target_properties(VVVVVV PROPERTIES XCODE_EMBED_FRAMEWORKS ${SDL3_FRAMEWORK})
 else()
-    # Only try to autodetect if both SDL3 variables aren't explicitly set
-    find_package(SDL3 CONFIG)
-    if(TARGET SDL3::SDL3)
-        message(STATUS "Using TARGET SDL3::SDL3")
-        target_link_libraries(VVVVVV PUBLIC SDL3::SDL3)
-        if(BUNDLE_DEPENDENCIES)
-            target_link_libraries(faudio-static PUBLIC SDL3::SDL3)
-        endif()
-    elseif(TARGET SDL3)
-        message(STATUS "Using TARGET SDL3")
-        target_link_libraries(VVVVVV PUBLIC SDL3)
-        if(BUNDLE_DEPENDENCIES)
-            target_link_libraries(faudio-static PUBLIC SDL3)
-        endif()
-    else()
-        message(STATUS "No TARGET SDL3::SDL3, or SDL3, using variables")
-        target_include_directories(VVVVVV SYSTEM PRIVATE "$<BUILD_INTERFACE:${SDL3_INCLUDE_DIRS}>")
-        target_link_libraries(VVVVVV PUBLIC ${SDL3_LIBRARIES})
-        if(BUNDLE_DEPENDENCIES)
-            target_include_directories(faudio-static SYSTEM PRIVATE "$<BUILD_INTERFACE:${SDL3_INCLUDE_DIRS}>")
-            target_link_libraries(faudio-static PUBLIC ${SDL3_LIBRARIES})
-        endif()
+    find_package(SDL3 CONFIG REQUIRED COMPONENTS SDL3-static)
+    if(NOT TARGET SDL3::SDL3-static)
+        message(FATAL_ERROR "SDL3::SDL3-static target not found! Ensure your SDL3 search path points to a static build.")
+    endif()
+    message(STATUS "Linking static SDL3::SDL3-static")
+    target_link_libraries(VVVVVV PUBLIC SDL3::SDL3-static)
+    if(BUNDLE_DEPENDENCIES)
+        target_link_libraries(faudio-static PUBLIC SDL3::SDL3-static)
     endif()
 endif()
 

@@ -404,8 +404,8 @@ void editorclass::reset(void)
     script_list_offset = 0;
     selected_script = 0;
 
-    return_message_timer = 0;
-    old_return_message_timer = 0;
+    return_message_timer = 1000;
+    old_return_message_timer = 1000;
 
     ghosts.clear();
     current_ghosts = 0;

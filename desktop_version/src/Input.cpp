@@ -2713,23 +2713,11 @@ void gameinput(void)
     }
 
     //Returning to editor mode must always be possible
-    if (map.custommode && !map.custommodeforreal)
+    if (key.isDown(27) && !game.mapheld)
     {
-        if ((game.press_map || key.isDown(27)) && !game.mapheld)
-        {
-            if (!game.separate_interact
-            && game.press_map
-            && (INBOUNDS_VEC(game.activeactivity, obj.blocks)
-            || (game.activetele && game.readytotele > 20)))
-            {
-                /* Pass, let code block below handle it */
-            }
-            else
-            {
-                game.returntoeditor();
-                game.mapheld = true;
-            }
-        }
+        game.returntoeditor();
+        game.mapheld = true;
+        return;
     }
 
     //Entity type 0 is player controled
@@ -3045,7 +3033,7 @@ void gameinput(void)
         game.mapmenuchange(MAPMODE, true);
         game.gamesaved = false;
         game.gamesavefailed = false;
-        game.menupage = 30; // Pause screen
+        game.menupage = 10; // Pause screen
     }
 
     if (game.deathseq == -1 && (key.isDown(SDLK_R) || key.isDown(game.controllerButton_restart)) && !game.nodeathmode)// && map.custommode) //Have fun glitchrunners!
@@ -3182,11 +3170,11 @@ void mapinput(void)
                 if (game.menupage < 9
                 || (game.menupage >= 20 && game.menupage <= 21))
                 {
-                    game.menupage = 30;
+                    game.menupage = 10;
                 }
                 else if (game.menupage < 12)
                 {
-                    game.menupage = 32;
+                    graphics.resumegamemode = true;
                 }
                 else
                 {
@@ -3295,34 +3283,14 @@ static void mapmenuactionpress(const bool version2_2)
     }
         break;
     case 3:
-    if (!game.gamesaved && !game.gamesavefailed && !game.inspecial())
-    {
-        game.flashlight = 5;
-        game.screenshake = 10;
-        music.playef(Sound_GAMESAVED);
-
-        game.savetime = game.timestring();
-        game.savetrinkets = game.trinkets();
-
-        bool success;
-
-        if(map.custommodeforreal)
-        {
-            success = game.customsavequick(cl.ListOfMetaData[game.playcustomlevel].filename);
-        }
-        else
-        {
-            success = game.savequick();
-        }
-        game.gamesaved = success;
-        game.gamesavefailed = !success;
-    }
+        music.playef(Sound_VIRIDIAN);
+        game.menupage = 10;
         break;
 
     case 10:
         //return to pause menu
         music.playef(Sound_VIRIDIAN);
-        game.menupage = 32;
+        graphics.resumegamemode = true;
         break;
     case 11:
         //quit to menu
@@ -3421,7 +3389,7 @@ void teleporterinput(void)
             {
                 // Go to pause menu
                 game.mapheld = true;
-                game.menupage = 30;
+                game.menupage = 10;
                 game.gamestate = MAPMODE;
             }
             else

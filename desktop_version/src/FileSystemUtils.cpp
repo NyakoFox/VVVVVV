@@ -10,6 +10,7 @@
 #include "Alloc.h"
 #include "BinaryBlob.h"
 #include "Constants.h"
+#include "DLLHook.h"
 #include "Exit.h"
 #include "Graphics.h"
 #include "Localization.h"
@@ -284,7 +285,7 @@ int FILESYSTEM_init(char *argvZero, char* baseDir, char *assetsPath, char* langD
         mkdir(temp, 0777);
     }
 
-    basePath = SDL_GetBasePath();
+    basePath = SDL_strdup(DLLbasePath.c_str());
 
     if (basePath == NULL)
     {
@@ -911,6 +912,25 @@ void FILESYSTEM_loadFileToMemory(
         }
 
         SDL_memcpy((void*) *mem, (void*) stdin_buffer, stdin_length + 1);
+        return;
+    }
+
+    if (SDL_strcmp(name, "levels/special/dll.vvvvvv") == 0)
+    {
+        // cl.injected_level is an unsigned char* that is set from whatever's including this DLL
+
+        *mem = (unsigned char*)SDL_malloc(injected_level_len + 1);
+        if (*mem == NULL)
+        {
+            VVV_exit(1);
+        }
+
+        if (len != NULL)
+        {
+            *len = injected_level_len;
+        }
+
+        SDL_memcpy((void*)*mem, (void*)injected_level, injected_level_len + 1);
         return;
     }
 

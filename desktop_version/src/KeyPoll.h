@@ -75,8 +75,8 @@ public:
 
     bool linealreadyemptykludge;
 
-private:
     std::map<SDL_JoystickID, SDL_Gamepad*> controllers;
+private:
     std::map<SDL_GamepadButton, bool> buttonmap;
     int xVel, yVel;
     Uint32 wasFullscreen;

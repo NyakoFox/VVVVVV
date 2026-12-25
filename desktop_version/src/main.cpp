@@ -1,3 +1,7 @@
+#define DLL_EXPORT
+
+#define SDL_MAIN_HANDLED
+
 #include <SDL3/SDL.h>
 #ifdef SDL_PLATFORM_EMSCRIPTEN
 #include <emscripten.h>
@@ -9,6 +13,7 @@
 #include "ButtonGlyphs.h"
 #include "CustomLevels.h"
 #include "DeferCallbacks.h"
+#include "DLLHook.h"
 #include "Editor.h"
 #include "Enums.h"
 #include "Entity.h"
@@ -88,6 +93,22 @@ struct ImplFunc
     void (*func)(void);
 };
 
+static void idleinput(void)
+{
+}
+
+static void idlerenderfixed(void)
+{
+    graphics.renderfixedpre();
+}
+
+static void idlerender(void)
+{
+    graphics.clear();
+    font::print(PR_CEN, -1, 32, loc::gettext("VVVVVV is waiting for instructions"), 196 - help.glow, 196 - help.glow, 255 - help.glow);
+    graphics.render();
+}
+
 static void runscript(void)
 {
     script.run();
@@ -133,6 +154,12 @@ static const inline struct ImplFunc* get_gamestate_funcs(
         *num_implfuncs = SDL_arraysize(implfuncs); \
         return implfuncs; \
     }
+
+    FUNC_LIST_BEGIN(IDLEMODE)
+        {Func_input, idleinput},
+        {Func_fixed, idlerenderfixed},
+        {Func_delta, idlerender},
+    FUNC_LIST_END
 
     FUNC_LIST_BEGIN(GAMEMODE)
         {Func_fixed, runscript},
@@ -352,8 +379,6 @@ static void inline fixedloop(void)
     }
 }
 
-static void inline deltaloop(void);
-
 static void cleanup(void);
 
 #ifdef SDL_PLATFORM_EMSCRIPTEN
@@ -382,8 +407,10 @@ static void keep_console_open(const bool open_console)
     while (c != '\n' && c != EOF);
 }
 
-int main(int argc, char *argv[])
+extern "C" SDL_DECLSPEC int SDLCALL mainLoop(int argc, char *argv[])
 {
+    setVLIBState(VLIBSTATE_INITIALIZING);
+
     char* baseDir = NULL;
     char* assetsPath = NULL;
     char* langDir = NULL;
@@ -606,11 +633,11 @@ int main(int argc, char *argv[])
         VVV_exit(1);
     }
 
+    SDL_SetHintWithPriority(SDL_HINT_VIDEO_DRIVER, "offscreen", SDL_HINT_OVERRIDE);
+
     SDL_Init(
         SDL_INIT_VIDEO |
-        SDL_INIT_AUDIO |
-        SDL_INIT_JOYSTICK |
-        SDL_INIT_GAMEPAD
+        SDL_INIT_AUDIO
     );
     if (SDL_TextInputActive(gameScreen.m_window) == true)
     {
@@ -654,7 +681,7 @@ int main(int argc, char *argv[])
     game.init();
     game.seed_use_sdl_getticks = seed_use_sdl_getticks;
 
-    game.gamestate = PRELOADER;
+    game.gamestate = IDLEMODE;
 
     game.menustart = false;
 
@@ -673,8 +700,8 @@ int main(int argc, char *argv[])
         struct ScreenSettings screen_settings;
         SDL_zero(screen_settings);
         ScreenSettings_default(&screen_settings);
-        game.loadstats(&screen_settings);
-        game.loadsettings(&screen_settings);
+        //game.loadstats(&screen_settings);
+        //game.loadsettings(&screen_settings);
         gameScreen.init(&screen_settings);
     }
 
@@ -707,8 +734,6 @@ int main(int argc, char *argv[])
 
     graphics.create_buffers();
 
-    if (game.skipfakeload)
-        game.gamestate = TITLEMODE;
     if (game.slowdown == 0) game.slowdown = 30;
 
     int min_lang_set = loc::lang_set_current;
@@ -717,78 +742,6 @@ int main(int argc, char *argv[])
         /* For people who manage tons of basedirs, never re-ask
          * the language, except in the default basedir. */
         min_lang_set = 1;
-    }
-
-    if (loc::lang_set < min_lang_set && !loc::languagelist.empty())
-    {
-        loc::pre_title_lang_menu = true;
-        game.gamestate = TITLEMODE;
-        game.menustart = true;
-        game.createmenu(Menu::language);
-        game.currentmenuoption = loc::languagelist_curlang;
-    }
-
-    //Check to see if you've already unlocked some achievements here from before the update
-    if (game.swnbestrank > 0){
-        if(game.swnbestrank >= 1) game.unlockAchievement("vvvvvvsupgrav5");
-        if(game.swnbestrank >= 2) game.unlockAchievement("vvvvvvsupgrav10");
-        if(game.swnbestrank >= 3) game.unlockAchievement("vvvvvvsupgrav15");
-        if(game.swnbestrank >= 4) game.unlockAchievement("vvvvvvsupgrav20");
-        if(game.swnbestrank >= 5) game.unlockAchievement("vvvvvvsupgrav30");
-        if(game.swnbestrank >= 6) game.unlockAchievement("vvvvvvsupgrav60");
-    }
-
-    if (game.unlock[UnlockTrophy_GAME_COMPLETE])
-    {
-        game.unlockAchievement("vvvvvvgamecomplete");
-    }
-    if (game.unlock[UnlockTrophy_FLIPMODE_COMPLETE])
-    {
-        game.unlockAchievement("vvvvvvgamecompleteflip");
-    }
-    if (game.unlock[UnlockTrophy_NODEATHMODE_COMPLETE])
-    {
-        game.unlockAchievement("vvvvvvmaster");
-    }
-
-    if (game.bestgamedeaths > -1) {
-        if (game.bestgamedeaths <= 500) {
-            game.unlockAchievement("vvvvvvcomplete500");
-        }
-        if (game.bestgamedeaths <= 250) {
-            game.unlockAchievement("vvvvvvcomplete250");
-        }
-        if (game.bestgamedeaths <= 100) {
-            game.unlockAchievement("vvvvvvcomplete100");
-        }
-        if (game.bestgamedeaths <= 50) {
-            game.unlockAchievement("vvvvvvcomplete50");
-        }
-    }
-
-    if (game.bestrank[TimeTrial_SPACESTATION1] >= 3)
-    {
-        game.unlockAchievement("vvvvvvtimetrial_station1_fixed");
-    }
-    if (game.bestrank[TimeTrial_LABORATORY] >= 3)
-    {
-        game.unlockAchievement("vvvvvvtimetrial_lab_fixed");
-    }
-    if (game.bestrank[TimeTrial_TOWER] >= 3)
-    {
-        game.unlockAchievement("vvvvvvtimetrial_tower_fixed");
-    }
-    if (game.bestrank[TimeTrial_SPACESTATION2] >= 3)
-    {
-        game.unlockAchievement("vvvvvvtimetrial_station2_fixed");
-    }
-    if (game.bestrank[TimeTrial_WARPZONE] >= 3)
-    {
-        game.unlockAchievement("vvvvvvtimetrial_warp_fixed");
-    }
-    if (game.bestrank[TimeTrial_FINALLEVEL] >= 3)
-    {
-        game.unlockAchievement("vvvvvvtimetrial_final_fixed");
     }
 
     obj.init();
@@ -844,6 +797,14 @@ int main(int argc, char *argv[])
         }
 
         graphics.fademode = FADE_NONE;
+
+        if (injected_level != NULL)
+        {
+            // we injected a level, so let's free the memory we used for that
+            SDL_free(injected_level);
+            injected_level = NULL;
+            injected_level_len = 0;
+        }
     }
 
     /* Only create the window after we have loaded all the assets. */
@@ -857,6 +818,7 @@ int main(int argc, char *argv[])
 #ifdef SDL_PLATFORM_EMSCRIPTEN
     emscripten_set_main_loop(emscriptenloop, 0, 0);
 #else
+    /*
     while (true)
     {
         f_time = SDL_GetTicks();
@@ -878,8 +840,10 @@ int main(int argc, char *argv[])
         deltaloop();
     }
 
-    cleanup();
+    cleanup();*/
 #endif
+
+    setVLIBState(VLIBSTATE_WAITING);
 
     return 0;
 }
@@ -912,36 +876,27 @@ SDL_NORETURN void VVV_exit(const int exit_code)
     exit(exit_code);
 }
 
-static void inline deltaloop(void)
+extern "C" SDL_DECLSPEC void SDLCALL deltaupdate(void)
 {
-    //timestep limit to 30
-    const float rawdeltatime = static_cast<float>(time_ - timePrev);
-    accumulator += rawdeltatime;
+    enum IndexCode index_code = increment_func_index();
 
-    Uint32 timesteplimit = game.get_timestep();
-
-    while (accumulator >= timesteplimit)
+    if (index_code == Index_end)
     {
-        enum IndexCode index_code = increment_func_index();
-
-        if (index_code == Index_end)
-        {
-            loop_assign_active_funcs();
-        }
-
-        accumulator = SDL_fmodf(accumulator, timesteplimit);
-
-        /* We are done rendering. */
-        graphics.renderfixedpost();
-
-        fixedloop();
+        loop_assign_active_funcs();
     }
-    const float alpha = game.over30mode ? static_cast<float>(accumulator) / timesteplimit : 1.0f;
-    graphics.alpha = alpha;
+
+    graphics.renderfixedpost();
+
+    fixedloop();
+}
+
+extern "C" SDL_DECLSPEC void SDLCALL deltadraw(float delta)
+{
+    graphics.alpha = delta;
 
     if (active_func_index == NULL
-    || *active_func_index == -1
-    || active_funcs == NULL)
+        || *active_func_index == -1
+        || active_funcs == NULL)
     {
         /* Somehow the first deltatime has been too small and things haven't
          * initialized. We'll just no-op for now.
@@ -954,11 +909,8 @@ static void inline deltaloop(void)
         if (implfunc->type == Func_delta && implfunc->func != NULL)
         {
             graphics.clear();
-
             graphics.set_render_target(graphics.gameTexture);
-
             implfunc->func();
-
             gameScreen.RenderPresent();
         }
     }

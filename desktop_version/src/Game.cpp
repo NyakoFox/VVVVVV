@@ -10,6 +10,7 @@
 #include "Constants.h"
 #include "CustomLevels.h"
 #include "DeferCallbacks.h"
+#include "DLLHook.h"
 #include "Editor.h"
 #include "Entity.h"
 #include "Enums.h"
@@ -462,7 +463,7 @@ void Game::clearcustomlevelstats(void)
 
 void Game::updatecustomlevelstats(std::string clevel, int cscore)
 {
-    if (!map.custommodeforreal)
+    if (true)
     {
         /* We are playtesting, don't update level stats */
         return;
@@ -7757,6 +7758,10 @@ static void returntoeditor_callback(void)
 
 void Game::quittomenu(void)
 {
+    gamestate = IDLEMODE;
+    setVLIBState(VLIBSTATE_WAITING);
+    return;
+
     if (gamestate != EDITORMODE && map.custommode && !map.custommodeforreal)
     {
         /* We are playtesting! Go back to the editor
@@ -7863,7 +7868,10 @@ static void resetbg(void)
 
 void Game::returntoeditor(void)
 {
-    gamestate = EDITORMODE;
+    music.haltdasmusik();
+    music.currentsong = -1;
+
+    gamestate = IDLEMODE;
 
     graphics.textboxes.clear();
     hascontrol = true;
@@ -7895,6 +7903,8 @@ void Game::returntoeditor(void)
     graphics.titlebg.scrolldir = 0;
     graphics.backgrounddrawn = false;
     graphics.foregrounddrawn = false;
+
+    setVLIBState(VLIBSTATE_WAITING);
 }
 
 static void returntoingametemp(void)

@@ -6,6 +6,7 @@
 #include "Alloc.h"
 #include "Constants.h"
 #include "CustomLevels.h"
+#include "DLLHook.h"
 #include "Enums.h"
 #include "Exit.h"
 #include "FileSystemUtils.h"
@@ -36,6 +37,7 @@ void Screen::init(const struct ScreenSettings* settings)
 {
     m_window = NULL;
     m_renderer = NULL;
+    m_screen = NULL;
     windowDisplay = settings->windowDisplay;
     windowWidth = settings->windowWidth;
     windowHeight = settings->windowHeight;
@@ -48,26 +50,15 @@ void Screen::init(const struct ScreenSettings* settings)
     // Uncomment this next line when you need to debug -flibit
     // SDL_SetHintWithPriority(SDL_HINT_RENDER_DRIVER, "software", SDL_HINT_OVERRIDE);
 
-    m_window = SDL_CreateWindow(
-        "VVVVVV",
-        SCREEN_WIDTH_PIXELS * 2,
-        SCREEN_HEIGHT_PIXELS * 2,
-        SDL_WINDOW_HIDDEN | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY
+    m_screen = SDL_CreateSurfaceFrom(
+        SCREEN_WIDTH_PIXELS,
+        SCREEN_HEIGHT_PIXELS,
+        SDL_PIXELFORMAT_RGBA32, // love2d's rgba8
+        screenbufferPointer, // a love2d ImageData pointer...!
+        4 * SCREEN_WIDTH_PIXELS
     );
 
-    if (m_window == NULL)
-    {
-        vlog_error("Could not create window: %s", SDL_GetError());
-        VVV_exit(1);
-    }
-
-    SDL_SetWindowPosition(
-        m_window,
-        SDL_WINDOWPOS_CENTERED_DISPLAY(windowDisplay),
-        SDL_WINDOWPOS_CENTERED_DISPLAY(windowDisplay)
-    );
-
-    m_renderer = SDL_CreateRenderer(m_window, NULL);
+    m_renderer = SDL_CreateSoftwareRenderer(m_screen);
 
     if (m_renderer == NULL)
     {
@@ -79,18 +70,11 @@ void Screen::init(const struct ScreenSettings* settings)
 
     SDL_SetRenderVSync(m_renderer, (int) vsync);
 
-#ifdef INTERIM_VERSION_EXISTS
-    /* Branch name limits are ill-defined but on GitHub it's ~256 chars
-     * ( https://stackoverflow.com/a/24014513/ ).
-     * Really though, just don't use super long branch names. */
-    char title[256];
-    SDL_snprintf(title, sizeof(title), "VVVVVV [%s]", BRANCH_NAME);
-    SDL_SetWindowTitle(m_window, title);
-#else
-    SDL_SetWindowTitle(m_window, "VVVVVV");
-#endif
-
-    SDL_SetWindowMinimumSize(m_window, SCREEN_WIDTH_PIXELS, SCREEN_HEIGHT_PIXELS);
+    if (m_screen == NULL)
+    {
+        vlog_error("Could not create screen surface: %s", SDL_GetError());
+        VVV_exit(1);
+    }
 
     LoadIcon();
 
@@ -100,13 +84,14 @@ void Screen::init(const struct ScreenSettings* settings)
 void Screen::destroy(void)
 {
     /* Order matters! */
+    VVV_freefunc(SDL_DestroySurface, m_screen);
     VVV_freefunc(SDL_DestroyRenderer, m_renderer);
-    VVV_freefunc(SDL_DestroyWindow, m_window);
 }
 
 void Screen::GetSettings(struct ScreenSettings* settings)
 {
-    windowDisplay = SDL_GetDisplayForWindow(m_window);
+    windowDisplay = 0;
+    //windowDisplay = SDL_GetDisplayForWindow(m_window);
     if (windowDisplay < 0)
     {
         vlog_error("Error: could not get display index: %s", SDL_GetError());
@@ -391,9 +376,5 @@ bool Screen::isForcedFullscreen(void)
      * If you're working on a tenfoot-only build, add a def that always
      * returns true!
      */
-#if defined(SDL_PLATFORM_ANDROID) || TARGET_OS_IPHONE
     return true;
-#else
-    return SDL_GetHintBoolean("SteamTenfoot", false);
-#endif
 }

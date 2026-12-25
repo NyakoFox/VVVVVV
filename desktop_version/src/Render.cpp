@@ -2429,7 +2429,7 @@ void gamerender(void)
 
     int return_editor_alpha = 0;
     bool draw_return_editor_text = false;
-    if (map.custommode && !map.custommodeforreal && !game.advancetext)
+    if (!game.advancetext)
     {
         return_editor_alpha = graphics.lerp(
             ed.old_return_message_timer, ed.return_message_timer
@@ -3034,7 +3034,7 @@ void maprender(void)
         TAB(0, loc::gettext("MAP"));
         TAB(1, tab1);
         TAB(2, loc::gettext("STATS"));
-        TAB(3, loc::gettext("SAVE"));
+        TAB(3, loc::gettext("QUIT"));
 #undef TAB
     }
 
@@ -3344,7 +3344,7 @@ void maprender(void)
             char buffer[SCREEN_WIDTH_CHARS + 1];
             vformat_buf(
                 buffer, sizeof(buffer),
-                loc::gettext("[Press {button} to save your game]"),
+                loc::gettext("[Press {button} to exit playtesting]"),
                 "button:but",
                 vformat_button(ActionSet_InGame, Action_InGame_ACTION)
             );
@@ -3429,11 +3429,11 @@ void maprender(void)
             }
             else
             {
-                font::print_wrap(PR_CEN, -1, 142, loc::gettext("Do you want to quit? You will lose any unsaved progress."), 196, 196, 255 - help.glow, 12);
+                font::print_wrap(PR_CEN, -1, 142, loc::gettext("Do you want to quit? You will not be able to resume later."), 196, 196, 255 - help.glow, 12);
             }
 
             font::print(PR_RTL_XFLIP, 80-selection_offset, 88, loc::gettext("[ NO, KEEP PLAYING ]"), 196, 196, 255 - help.glow);
-            font::print(PR_RTL_XFLIP, 80 + 32, 76, loc::gettext("yes, quit to menu"),  96, 96, 96);
+            font::print(PR_RTL_XFLIP, 80 + 32, 76, loc::gettext("yes, quit playtesting"),  96, 96, 96);
         }
         else
         {
@@ -3444,11 +3444,11 @@ void maprender(void)
             }
             else
             {
-                font::print_wrap(PR_CEN, -1, 76, loc::gettext("Do you want to quit? You will lose any unsaved progress."), 196, 196, 255 - help.glow, 12);
+                font::print_wrap(PR_CEN, -1, 76, loc::gettext("Do you want to quit? You will not be able to resume later."), 196, 196, 255 - help.glow, 12);
             }
 
             font::print(PR_RTL_XFLIP, 80-selection_offset, 130, loc::gettext("[ NO, KEEP PLAYING ]"), 196, 196, 255 - help.glow);
-            font::print(PR_RTL_XFLIP, 80 + 32, 142, loc::gettext("yes, quit to menu"),  96, 96, 96);
+            font::print(PR_RTL_XFLIP, 80 + 32, 142, loc::gettext("yes, quit playtesting"),  96, 96, 96);
 
         }
         break;
@@ -3463,11 +3463,11 @@ void maprender(void)
             }
             else
             {
-                font::print_wrap(PR_CEN, -1, 142, loc::gettext("Do you want to quit? You will lose any unsaved progress."), 196, 196, 255 - help.glow, 12);
+                font::print_wrap(PR_CEN, -1, 142, loc::gettext("Do you want to quit? You will not be able to resume later."), 196, 196, 255 - help.glow, 12);
             }
 
             font::print(PR_RTL_XFLIP, 80, 88, loc::gettext("no, keep playing"), 96,96,96);
-            font::print(PR_RTL_XFLIP, 80+32-selection_offset, 76, loc::gettext("[ YES, QUIT TO MENU ]"),  196, 196, 255 - help.glow);
+            font::print(PR_RTL_XFLIP, 80+32-selection_offset, 76, loc::gettext("[ YES, QUIT PLAYTESTING ]"),  196, 196, 255 - help.glow);
         }
         else
         {
@@ -3477,11 +3477,11 @@ void maprender(void)
             }
             else
             {
-                font::print_wrap(PR_CEN, -1, 76, loc::gettext("Do you want to quit? You will lose any unsaved progress."), 196, 196, 255 - help.glow, 12);
+                font::print_wrap(PR_CEN, -1, 76, loc::gettext("Do you want to quit? You will not be able to resume later."), 196, 196, 255 - help.glow, 12);
             }
 
             font::print(PR_RTL_XFLIP, 80, 130, loc::gettext("no, keep playing"), 96,96,96);
-            font::print(PR_RTL_XFLIP, 80+32-selection_offset, 142, loc::gettext("[ YES, QUIT TO MENU ]"), 196, 196, 255 - help.glow);
+            font::print(PR_RTL_XFLIP, 80+32-selection_offset, 142, loc::gettext("[ YES, QUIT PLAYTESTING ]"), 196, 196, 255 - help.glow);
         }
         break;
     case 20:
